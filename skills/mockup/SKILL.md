@@ -16,7 +16,6 @@ Follow the phone and voice conventions in the front door (`skills/launchwright/S
 | `skills/mockup/page.html` | The page itself, the same for every app: the phone-sized frame, the notes, the comment box, the list of screens, and versions of a screen side by side. make-page.mjs writes each screen into it as its own section, moved between with plain links. Never edit it for one app |
 | `skills/mockup/make-page.mjs` | Checks an app's screens file and builds the page from it, every version of every screen as its own section; once the mockup is approved, saves its screens for the build |
 | `skills/mockup/check-mockup.mjs` | Checks the built page as it is, with no browser: every link lands on a screen, every screen has Back and Next, and each comment box is tied to its screen. Where there's a browser, also takes screenshots |
-| `skills/mockup/make-page-test.mjs`, `skills/mockup/check-mockup-test.mjs` | Their tests, in plain Node |
 | `skills/mockup/examples/usewell/screens.html` | A new app's mockup: Usewell, the sample recipe app, nine screens |
 | `skills/mockup/examples/before-after/screens.html` | An existing app's before-and-after: a groomer's booking screens, now and after |
 

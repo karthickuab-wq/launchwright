@@ -253,7 +253,7 @@ const SETTING_KINDS = {
   refusedPrograms: 'reasons', // more programs agents don't run, with the reason they see
   refusedHosts: 'reasons', // more hosts agents don't reach, with the reason they see
   easWorkflows: 'list', // Expo workflow files agents may start with `eas workflow:run`
-  tests: 'tests', // this project's own cases, for guard-test.mjs
+  tests: 'tests', // this project's own cases, for the guard's own test run
 };
 const LISTS_THAT_RELAX = ['easWorkflows']; // the only list that lets more through as it grows
 

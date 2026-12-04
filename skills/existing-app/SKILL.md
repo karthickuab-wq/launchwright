@@ -15,7 +15,6 @@ It covers brief item F15 and spec screens E1 to E7. Everything the user sees fol
 | --- | --- |
 | `skills/existing-app/SKILL.md` | This skill |
 | `skills/existing-app/health-check.mjs` | Gathers the health check's facts from the app's files, without running, installing or changing anything; prints a JSON report |
-| `skills/existing-app/health-check-test.mjs` | Its test, on small made-up apps |
 | `skills/existing-app/sources.md` | The platform facts this skill relies on, with sources and dates |
 | `skills/existing-app/examples/dry-run-launchwright.md` | The health check run on Launchwright's own repo, and the plain words it gives |
 

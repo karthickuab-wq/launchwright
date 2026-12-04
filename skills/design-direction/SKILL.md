@@ -14,7 +14,6 @@ Follow the phone and voice conventions in the front door (`skills/launchwright/S
 | File | What it is |
 | --- | --- |
 | `skills/design-direction/check-contrast.mjs` | Checks that every style's text colours are easy to read on their backgrounds |
-| `skills/design-direction/check-contrast-test.mjs` | Its tests |
 | `skills/design-direction/examples/usewell/styles.html` | The dry run's style choices: Usewell's Today screen as "Calm and airy", "Bold and playful" and "Clean and serious" |
 | `skills/design-direction/examples/usewell/design.md` | The design guide made from the dry run's choice, in the kit's format |
 

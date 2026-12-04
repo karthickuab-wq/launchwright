@@ -44,7 +44,7 @@ Each fact the checkpoint skill relies on, with its source and the date it was re
 ## The app really runs (D-72)
 
 - **expo-router's error screen** shows the heading "Something went wrong", then "Error: " and the error's message (test id `router_error_message`), and a "Retry" button (test id `router_error_retry`); in development it also links to the sitemap. On the web a test id becomes `data-testid`. Source: expo-router 58.0.34's own code (its build/views/ErrorBoundary.js), in an installed copy of the phone starter, read Dec 2, 2026. app-runs.spec.mjs looks for the two test ids.
-- **The starter's not-found screen** says "This page isn't here" (`src/app/+not-found.tsx` in both starters); app-runs-test checks the spec uses the starters' own words.
+- **The starter's not-found screen** says "This page isn't here" (`src/app/+not-found.tsx` in both starters), and app-runs.spec.mjs looks for those same words.
 
 ## Playwright's browser
 

@@ -3,7 +3,6 @@
 // scripts the two share are still the same file in both, that they ask for the same Expo packages, and that
 // the app's GitHub workflow (templates/github/, written to the repo's top .github/ folder by the kit) is
 // there and that neither starter has a .github folder of its own, which GitHub wouldn't read inside app/.
-// The workflow's own test is scripts/merge-gate-test.mjs.
 //   node templates/check-templates.mjs
 // Exit code: 0 all good, 1 something is wrong. Plain Node 20+, no packages.
 import { spawnSync } from 'node:child_process';

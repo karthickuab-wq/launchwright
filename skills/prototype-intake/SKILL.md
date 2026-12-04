@@ -15,7 +15,6 @@ It's the fourth way in on the front door (`skills/launchwright/SKILL.md`, sectio
 | --- | --- |
 | `skills/prototype-intake/SKILL.md` | This skill |
 | `skills/prototype-intake/review-code.mjs` | The code review's facts: screens and routes, hidden screens, each kind of feature a screenshot misses with the places in the code, outside services, setting names (never values) and keys (by kind, file and line, never printed). Reads files only; prints a JSON report |
-| `skills/prototype-intake/review-code-test.mjs` | Its test, on small made-up prototypes |
 | `skills/prototype-intake/sources.md` | How each tool puts its code on GitHub, from each tool's own docs, with dates |
 
 In a project, the kit keeps this folder as launchwright/skills/prototype-intake/. The review uses the existing-app skill's health check (`skills/existing-app/health-check.mjs`) for what the prototype is built with and for keys.
@@ -86,8 +85,6 @@ Run the helper on the prototype's folder:
 ```
 node launchwright/skills/prototype-intake/review-code.mjs <prototype's folder>
 ```
-
-In the plugin, for its test: `node skills/prototype-intake/review-code-test.mjs`.
 
 It reads files only and prints a JSON report. It reads JavaScript and TypeScript (React, Vue, Svelte, Astro), Python (Flask, FastAPI, Django, each route by what it returns) and Flutter's Dart (GoRoute and MaterialApp routes), with their package lists. Swift, Kotlin and Java it reads for their basics only: SwiftUI views and Compose routes as screens, Android activities, Gradle, Package.swift and Podfile packages, and common lines (Firebase, Stripe, StoreKit, billing, location, notifications); where those find nothing in a language, the report's readInPart names it and coverage is "partial". Then read each place it names, and the prototype's README and main screens, to say in plain words what each feature really does. The kinds:
 

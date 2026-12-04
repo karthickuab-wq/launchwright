@@ -14,7 +14,7 @@ A scratch folder, set up with the kit as a new Expo app named Usewell (time zone
 ## 2. Rebuild and publish (skill section 2)
 
 - The page script wrote the page to the session's scratch folder, outside the repo, and said it shows "Waiting on you".
-- **First publish:** from the file, icon chart, titled "Usewell · build status (sample)" because it was a sample (a real project uses "Usewell: status"). It came back private to the owner, at https://claude.ai/artifact/K5Wjhycz4y1V1ufEk5uMoJ. The link was recorded with the page-link command.
+- **First publish:** from the file, icon chart, titled "Usewell · build status (sample)" because it was a sample (a real project uses "Usewell: status"). It came back private to the owner, at its own claude.ai/artifact/ address. The link was recorded with the page-link command.
 - **After the next change** (P1.2 finished, P1.3 "Adding food by typing" started), the page was rebuilt, the live version read with the link, and the page republished over it. The link stayed the same, and the live version was the new one (102 lines, the same as the rebuilt file).
 
 ## 3. What the page shows, at 390 × 844

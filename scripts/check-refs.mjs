@@ -76,7 +76,19 @@ export function walk(root, rel = '') {
 
 // The front matter at the top of a Markdown file, as { fields, lines } or null when there's none.
 // Only plain "key: value" lines are read; a key whose value is a YAML block (| or >) or runs onto
-// more lines is reported as not on one line.
+// more lines is reported as not on one line. An unquoted value that a YAML reader would read as
+// something else or refuse (it holds ": " or " #", ends with ":", starts with a YAML sign, or starts
+// with a quote that doesn't close the whole value) is reported as misread, since Claude's plugin
+// directory flags it (Dec 4). So is a plain value YAML reads as something other than text: true,
+// false, yes, no, on, off, null, ~, a number or a date. A quoted value counts only when YAML reads
+// it as one string: inside single quotes an apostrophe is written '', and inside double quotes only
+// YAML's own escapes count (\" \\ \n and the like, never \p). A key that takes a list (tools and the
+// like) may hold one whole flow list, [a, b]; name and description never may.
+export const MISREAD = /: |[ \t]#|:$|^[[\]{}&*!|>%@`#,'"]|^[?-](?:\s|$)|^(?:true|false|yes|no|on|off|y|n|null|~|[-+]?\.?\d[\d_.:eE+-]*|[-+]?\.(?:inf|nan)|0x[0-9a-f]+|0o[0-7]+|\d{4}-\d\d-\d\d.*)$/i;
+const QUOTED = /^(?:'(?:[^']|'')*'|"(?:[^"\\]|\\(?:[0abtnvfre "\/\\N_LP\t]|x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8}))*")$/;
+const LIST_KEYS = new Set(['tools', 'allowed-tools', 'disallowed-tools', 'disallowedTools', 'skills']);
+// One whole flow list: the first [ closes at the last character, with no [ ] { } inside.
+const FLOW_LIST = /^\[[^[\]{}]*\]$/;
 export function frontMatter(text) {
   const lines = text.split(/\r?\n/);
   if (lines[0] !== '---') return null;
@@ -84,6 +96,7 @@ export function frontMatter(text) {
   if (end === -1) return null;
   const fields = {};
   const multiLine = new Set();
+  const misread = new Set();
   let last = null;
   for (const line of lines.slice(1, end)) {
     const m = line.match(/^([A-Za-z_][\w-]*):\s*(.*)$/);
@@ -91,13 +104,14 @@ export function frontMatter(text) {
       last = m[1];
       let value = m[2].trim();
       if (/^[|>][+-]?$/.test(value)) multiLine.add(last);
-      if (/^(['"]).*\1$/.test(value)) value = value.slice(1, -1);
+      else if (QUOTED.test(value)) value = value[0] === "'" ? value.slice(1, -1).replaceAll("''", "'") : value.slice(1, -1).replace(/\\(.)/g, '$1');
+      else if (!(LIST_KEYS.has(last) && FLOW_LIST.test(value)) && MISREAD.test(value)) misread.add(last);
       fields[last] = value;
     } else if (line.trim() && last && /^\s/.test(line)) {
       multiLine.add(last);
     }
   }
-  return { fields, multiLine };
+  return { fields, multiLine, misread };
 }
 
 // Agent Skills' name rule: 1 to 64 lowercase letters, digits and single hyphens, not at either end.
@@ -110,7 +124,8 @@ export function checkSkill(root, folder) {
   if (!existsSync(join(root, file))) return [`${folder}/: a skill folder needs a SKILL.md`];
   const fm = frontMatter(readFileSync(join(root, file), 'utf8'));
   if (!fm) return [`${file}: no front matter (a --- block at the top, with name and description)`];
-  const { fields, multiLine } = fm;
+  const { fields, multiLine, misread } = fm;
+  for (const key of misread) problems.push(`${file}: the ${key} holds ": " or " #", ends with ":", starts with a YAML sign or a quote, or reads as true, false, null, a number or a date, so YAML misreads it; reword it, or quote all of it (inside single quotes write an apostrophe as '')`);
   if (!fields.name) problems.push(`${file}: the front matter has no name`);
   else {
     if (!SKILL_NAME.test(fields.name)) problems.push(`${file}: the name "${fields.name}" must be 1 to 64 lowercase letters, digits and single hyphens, not starting or ending with one`);
@@ -130,7 +145,8 @@ export function checkAgent(root, file, inPlugin) {
   const problems = [];
   const fm = frontMatter(readFileSync(join(root, file), 'utf8'));
   if (!fm) return [`${file}: no front matter (a --- block at the top, with name and description)`];
-  const { fields, multiLine } = fm;
+  const { fields, multiLine, misread } = fm;
+  for (const key of misread) problems.push(`${file}: the ${key} holds ": " or " #", ends with ":", starts with a YAML sign or a quote, or reads as true, false, null, a number or a date, so YAML misreads it; reword it, or quote all of it (inside single quotes write an apostrophe as '')`);
   for (const key of ['name', 'description']) {
     if (multiLine.has(key)) problems.push(`${file}: the ${key} must be on one line`);
     else if (!fields[key]) problems.push(`${file}: the front matter has no ${key}`);

@@ -1,6 +1,6 @@
 ---
 name: after-launch
-description: Looks after a Launchwright app once it's in the stores or live on the web. Use when a store version is sent, when the first release is approved and live, when a watch runs, when the user wants a watch to look more or less often, when the user reports a problem or a bad review, when they want a change or a new feature, and when they ask to undo a release. Gives an after-launch plan of what to watch and when: the store's answer after each send, then reviews, crashes, support email and the stores' upgrade deadlines, as often as the user says. Rolls back with the user's tap where the platform allows it (and says plainly where it doesn't), and takes every update through the same path as the first version.
+description: Looks after a Launchwright app once it's in the stores or live on the web. Use when a store version is sent, when the first release is approved and live, when a watch runs, when the user wants a watch to look more or less often, when the user reports a problem or a bad review, when they want a change or a new feature, and when they ask to undo a release. Gives an after-launch plan of what to watch and when, such as the store's answer after each send, then reviews, crashes, support email and the stores' upgrade deadlines, as often as the user says. Rolls back with the user's tap where the platform allows it (and says plainly where it doesn't), and takes every update through the same path as the first version.
 ---
 
 # After launch

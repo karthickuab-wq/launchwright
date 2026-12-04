@@ -81,7 +81,7 @@ export default defineConfig({
 export const NO_PACKAGES = "The app's packages aren't installed (no node_modules/@playwright/test): run npm ci in the app folder first.";
 export const NO_BROWSER = "The browser for this check isn't installed: run npx playwright install chromium in the app folder, or, where a Chromium is already installed, set CHROMIUM_PATH to it. Nothing about the app was checked in a browser.";
 export const NO_BUILD = 'There is no web build (no dist/ folder): run it without --no-export, or npm run export:web first.';
-// The Playwright the starters use (both package.json files say ~1.63.0; app-runs-test checks they agree).
+// The Playwright the starters use (both package.json files say ~1.63.0, and the kit's tests check they agree).
 export const PLAYWRIGHT = '1.63.0';
 const EXPORT_MINUTES = 15;
 export const inCI = (env) => ['true', '1'].includes(String(env?.CI ?? '').toLowerCase());
