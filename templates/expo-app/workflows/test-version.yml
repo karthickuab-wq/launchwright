@@ -1,0 +1,52 @@
+# The Android test version the user installs on their phone at a checkpoint (spec screen 15), on Expo's servers.
+# The kit copies this file to .eas/workflows/ in the project; that folder is protected from agents, so only a kit
+# update or setup writes it. It runs only for a push whose message says [checkpoint], so a normal push never uses
+# up the free plan's builds or workflow minutes. It never submits to a store and never deploys.
+# Quick test updates (D-38): a fingerprint of the app's native code decides what this run does. If a finished
+# preview build has the same fingerprint, the phone already has the right native code, so the run sends only the
+# new app code, as an update to the "preview" channel, which only the preview build listens on: no new build, and
+# the user closes and opens the app twice (the second time it's the new version). Otherwise it builds the
+# preview profile from eas.json: internal distribution, installed from a link. Store versions never check for
+# updates: the store build sets LW_STORE_BUILD, so app.config.js turns updates off, and its "production" channel,
+# where nothing here publishes, is a second guard (the starter check refuses any other channel).
+# The iPhone test version comes through TestFlight instead (test-version-iphone.yml, its own marker and the
+# user's Approve tap), so no iPhone has to be registered with Expo and no Developer Mode is needed. An internal
+# iPhone build here would need each phone registered first, which needs Expo's command-line tool: that older
+# way is only a fallback (the setup assistant's step 9).
+name: test-version
+on:
+  push:
+    branches: ['main']
+    if: ${{ contains(github.commit_message, '[checkpoint]') }}
+jobs:
+  fingerprint:
+    name: Check the native code
+    type: fingerprint
+    environment: preview
+  get_android_build:
+    name: Find a test version with the same native code
+    needs: [fingerprint]
+    type: get-build
+    params:
+      platform: android
+      profile: preview
+      channel: preview
+      fingerprint_hash: ${{ needs.fingerprint.outputs.android_fingerprint_hash }}
+      wait_for_in_progress: true
+  build_android:
+    name: Build a new Android test version
+    needs: [get_android_build]
+    if: ${{ !needs.get_android_build.outputs.build_id }}
+    type: build
+    params:
+      platform: android
+      profile: preview
+  update_android:
+    name: Send a quick update to the Android test version
+    needs: [get_android_build]
+    if: ${{ needs.get_android_build.outputs.build_id }}
+    type: update
+    environment: preview
+    params:
+      channel: preview
+      platform: android

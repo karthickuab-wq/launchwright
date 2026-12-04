@@ -1,0 +1,17 @@
+{
+  "description": "The Launchwright guard. Before each command, file edit, file read and tool from another service (MCP) in a Launchwright project (a folder with launchwright/kit.json), it checks the call and refuses the user's hard stops. It only ever blocks; it never approves anything. Everywhere else it does nothing.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^(Bash|PowerShell|Monitor|Edit|Write|MultiEdit|NotebookEdit|Read|Grep|mcp__.*)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/guard.mjs"]
+          }
+        ]
+      }
+    ]
+  }
+}

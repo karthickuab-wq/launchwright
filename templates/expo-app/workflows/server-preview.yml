@@ -1,0 +1,19 @@
+# Puts a phone app's server code (its API routes) on a preview link on Expo Hosting, for checkpoints, run on
+# Expo's servers, so no one needs Expo's command-line tool on a computer. The kit copies this file to
+# .eas/workflows/ in the project; that folder is protected from agents, so only a kit update or setup writes it.
+# It runs only for a push whose message says both [checkpoint] and [server]: the checkpoint skill adds [server] only
+# for an app the plan says has server code. It always deploys to the alias "server", so the link stays the same:
+# https://<preview name>--server.expo.app. Keys it needs are on Expo in the preview environment, put there by
+# the user (the keys skill). It never deploys to production (no "prod"), never uses the production
+# environment's keys, and never submits.
+name: server-preview
+on:
+  push:
+    branches: ['main']
+    if: ${{ contains(github.commit_message, '[checkpoint]') && contains(github.commit_message, '[server]') }}
+jobs:
+  deploy_server_preview:
+    environment: preview
+    type: deploy
+    params:
+      alias: server

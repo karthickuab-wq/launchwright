@@ -1,0 +1,31 @@
+# Puts a phone app's server code live at its production address on Expo Hosting, only after the user taps
+# Approve on this run's page on expo.dev (launch preparation). The kit copies this file to .eas/workflows/ in the
+# project; that folder is protected from agents, so only a kit update or setup writes it.
+# A push whose message says [release-server] starts it: it deploys this version to the alias "release" first,
+# then waits. Nothing changes at the production address until someone signed in to the user's Expo account
+# approves; the project's Claude has no Expo sign-in, so that tap is always the user's. Reject, or 30 days with
+# no answer, and production stays as it was. Only the job after the approval uses the production environment's
+# keys, which only the user sets on Expo (the keys skill); the release link uses the preview environment's.
+name: release-server
+on:
+  push:
+    branches: ['main']
+    if: ${{ contains(github.commit_message, '[release-server]') }}
+jobs:
+  deploy_release_preview:
+    name: Put this server version at the release link
+    environment: preview
+    type: deploy
+    params:
+      alias: release
+  approve:
+    name: Put this server version live?
+    needs: [deploy_release_preview]
+    type: require-approval
+  deploy_production:
+    name: Put it live at the production address
+    needs: [deploy_release_preview, approve]
+    environment: production
+    type: deploy
+    params:
+      prod: true

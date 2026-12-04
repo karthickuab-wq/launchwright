@@ -1,0 +1,37 @@
+{
+  "name": "launchwright",
+  "displayName": "Launchwright",
+  "version": "0.2.0",
+  "description": "Idea to store-ready app, built for you overnight on your Claude plan. No extra AI subscription. To start, say: Launchwright, I have an app idea.",
+  "author": {
+    "name": "karthickuab-wq",
+    "url": "https://github.com/karthickuab-wq"
+  },
+  "homepage": "https://github.com/karthickuab-wq/launchwright#readme",
+  "repository": "https://github.com/karthickuab-wq/launchwright",
+  "license": "Apache-2.0",
+  "icon": "./.claude-plugin/icon.png",
+  "keywords": [
+    "app-builder",
+    "mobile-apps",
+    "beginners",
+    "app-idea",
+    "make-an-app",
+    "no-code",
+    "expo",
+    "app-store",
+    "google-play",
+    "unattended-builds"
+  ],
+  "documentationUrl": "https://github.com/karthickuab-wq/launchwright#readme",
+  "supportUrl": "https://github.com/karthickuab-wq/launchwright/blob/main/SUPPORT.md",
+  "privacyPolicyUrl": "https://github.com/karthickuab-wq/launchwright/blob/main/PRIVACY.md",
+  "network": {
+    "hosts": [
+      "github.com",
+      "registry.npmjs.org",
+      "playwright.download.prss.microsoft.com",
+      "cdn.playwright.dev"
+    ]
+  }
+}

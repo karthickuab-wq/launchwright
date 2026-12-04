@@ -1,0 +1,34 @@
+# The iPhone test version, through Apple's TestFlight (internal testing only), at a checkpoint (spec screen 15).
+# The kit copies this file to .eas/workflows/ in the project; that folder is protected from agents, so only a kit
+# update or setup writes it. A push whose message says [testflight] starts it (the checkpoint skill adds it to the
+# checkpoint's commit for an app on iPhone). It builds the production profile from eas.json, because TestFlight
+# takes only builds made for the App Store, then waits at a require-approval job: an upload to Apple is the
+# user's tap, and the project's Claude has no Expo sign-in. Reject, or 30 days with no answer, and nothing is sent.
+# After the tap, the testflight job uploads the build and adds it to the app's internal TestFlight group named
+# Launchwright, which the user makes once per app on App Store Connect. Internal testing has no App Review and
+# reaches only people on the user's own App Store Connect team; external groups are never named here.
+# Before the first upload: Apple's API key on Expo (setup step 9), the app's entry on App Store Connect with its
+# Launchwright group, and the app's Apple ID in eas.json (the build plan's U-apple-entry task).
+name: test-version-iphone
+on:
+  push:
+    branches: ['main']
+    if: ${{ contains(github.commit_message, '[testflight]') }}
+jobs:
+  build_ios:
+    name: Build the iPhone test version
+    type: build
+    params:
+      platform: ios
+      profile: production
+  approve:
+    name: Put this test version on TestFlight?
+    needs: [build_ios]
+    type: require-approval
+  send_ios:
+    name: Upload to TestFlight (internal testing)
+    needs: [build_ios, approve]
+    type: testflight
+    params:
+      build_id: ${{ needs.build_ios.outputs.build_id }}
+      internal_groups: ['Launchwright']

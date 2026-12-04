@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mockup</title>
+<!--
+  The mockup page (Launchwright, skills/mockup). One self-contained page, phone-sized, that shows
+  an app's screens: each version of each screen is its own section, moved between with plain
+  #links, and CSS (:target) shows one at a time, so it works in a viewer that runs no script. Each
+  has a note on each button, its own comment box, Back and Next, and a list of every screen; the
+  versions of a screen (before and after, or style choices) sit side by side as their own sections.
+  The small script at the end only adds extras: it keeps and sends each screen's comment.
+  Don't edit this file for one app. Write the app's screens file and build the page with
+  make-page.mjs, which writes the screens out where the two markers below are. SKILL.md says how.
+  No network: no fonts, images or scripts load from anywhere.
+-->
+<style>
+/* ---------- The page's own frame (not the app) ---------- */
+:root {
+  --ch-bg: #F3F2EE; --ch-ink: #1C1C1E; --ch-muted: #6B6B70; --ch-line: #E2E0DA;
+  --ch-card: #FFFFFF; --ch-accent: #1C1C1E; --ch-hi: #2F6BFF;
+  /* The frame around the app (top bar, versions, bottom buttons) is dark, so it never looks like part of the app */
+  --ch-frame: #1C1C1E; --ch-frame-ink: #F5F5F7; --ch-frame-muted: #AEAEB2; --ch-frame-line: #3A3A3C;
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+  --dock: calc(65px + var(--safe-b));
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--ch-bg); color: var(--ch-ink); overflow: hidden; }
+button { font: inherit; color: inherit; }
+/* One screen at a time, with no script: every version of every screen is its own section, a link to
+   #its-id shows it (:target), and with no # the page shows the last section, the main flow's first screen. */
+.scr { display: none; flex-direction: column; height: 100vh; height: 100dvh; max-width: 430px; margin: 0 auto; background: var(--ch-bg); position: relative; overflow: hidden; overflow: clip; }
+.scr:target, .scr.home { display: flex; }
+.scr:target ~ .scr.home { display: none; }
+@media (min-width: 640px) and (min-height: 700px) {
+  body { display: flex; align-items: center; justify-content: center; }
+  .scr { width: 390px; height: min(844px, calc(100dvh - 32px)); border-radius: 30px; box-shadow: 0 0 0 1px var(--ch-line), 0 24px 60px rgba(0,0,0,.14); margin: 0; }
+}
+.bar { padding: calc(8px + var(--safe-t)) 14px 8px; display: flex; align-items: center; gap: 10px; background: var(--ch-frame); color: var(--ch-frame-ink); border-bottom: 1px solid var(--ch-frame-line); min-height: 58px; }
+.bar .t { flex: 1; min-width: 0; }
+.bar .t small { display: block; font-size: 12px; color: var(--ch-frame-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar .t b { display: block; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar .pos { font-size: 12px; font-weight: 600; color: var(--ch-frame-muted); border: 1px solid var(--ch-frame-line); border-radius: 999px; padding: 5px 10px; white-space: nowrap; }
+.variants { display: flex; gap: 4px; padding: 6px 14px 8px; background: var(--ch-frame); border-bottom: 1px solid var(--ch-frame-line); }
+.variants a { flex: 1 1 0; min-width: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; border: 1px solid var(--ch-frame-line); border-radius: 12px; font-size: 14px; line-height: 1.2; font-weight: 600; color: var(--ch-frame-muted); padding: 4px 6px; text-wrap: balance; }
+.variants a[aria-current="page"] { background: var(--ch-frame-ink); color: var(--ch-ink); border-color: var(--ch-frame-ink); }
+.stage { flex: 1; min-height: 0; position: relative; overflow: hidden; overflow: clip; }
+.app { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+.dock { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; height: var(--dock); padding: 8px 6px calc(8px + var(--safe-b)); background: var(--ch-frame); border-top: 1px solid var(--ch-frame-line); }
+.dock > a, .dock summary { min-height: 48px; height: 100%; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; line-height: 1.15; font-weight: 600; color: var(--ch-frame-ink); text-decoration: none; text-align: center; list-style: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dock summary::-webkit-details-marker { display: none; }
+.dock .count { font-size: 11px; color: var(--ch-frame-muted); font-weight: 500; }
+.dock .primary { background: var(--ch-frame-ink); color: var(--ch-ink); }
+.pop[open] > summary { background: rgba(255,255,255,.16); color: var(--ch-frame-ink); }
+/* The dock's icons, drawn once here rather than on every screen */
+/* display: block, so the icon shows even where a viewer won't lay out a summary as a flex box */
+[data-i]::before { content: ""; display: block; margin: 0 auto; flex: none; width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
+[data-i="back"] { --i: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 5l-7 7 7 7'/></svg>"); }
+[data-i="next"] { --i: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M9 5l7 7-7 7'/></svg>"); }
+[data-i="again"] { --i: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12a7 7 0 1 0 2.1-5'/><path d='M5 4v4h4'/></svg>"); }
+[data-i="screens"] { --i: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'><rect x='4' y='4' width='6' height='6' rx='1.5'/><rect x='14' y='4' width='6' height='6' rx='1.5'/><rect x='4' y='14' width='6' height='6' rx='1.5'/><rect x='14' y='14' width='6' height='6' rx='1.5'/></svg>"); }
+[data-i="notes"] { --i: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'><circle cx='12' cy='12' r='8.5'/><path d='M12 11v5M12 7.6v.4'/></svg>"); }
+[data-i="comment"] { --i: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'><path d='M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z'/></svg>"); }
+/* Notes and Comment open a panel over the screen, with no script (details); tapping again closes it */
+.panel { position: absolute; left: 0; right: 0; bottom: var(--dock); z-index: 20; max-height: calc(100% - var(--dock) - 58px); overflow-y: auto; background: var(--ch-card); color: var(--ch-ink); border-radius: 20px 20px 0 0; box-shadow: 0 -10px 30px rgba(0,0,0,.16); padding: 0 16px 16px; text-align: left; font-size: 16px; font-weight: 400; }
+.notes > .panel { max-height: 46%; }
+.panel .head { position: sticky; top: 0; z-index: 1; background: var(--ch-card); padding: 14px 0 8px; }
+.panel .head b { display: block; font-size: 18px; }
+.panel .head small { display: block; font-size: 13px; color: var(--ch-muted); margin-top: 2px; }
+.panel ol { list-style: none; margin: 0; padding: 0; }
+.panel li { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid var(--ch-line); }
+.panel li:last-child { border-bottom: 0; }
+.panel li b { display: block; font-size: 14px; }
+.panel li .w { display: block; font-size: 14px; color: var(--ch-muted); margin-top: 2px; line-height: 1.35; }
+.panel .none { margin: 0; padding: 6px 0 4px; color: var(--ch-muted); font-size: 14px; }
+.pin-n { flex: none; width: 22px; height: 22px; border-radius: 999px; background: var(--ch-hi); color: #fff; font-size: 12px; font-weight: 700; display: inline-grid; place-items: center; box-shadow: 0 0 0 2px #fff; }
+/* With the notes open, each noted button shows its number. :where keeps a button's own position */
+.scr:has(.notes[open]) .app [data-pin] { outline: 2px dashed var(--ch-hi); outline-offset: 2px; }
+:where(.scr:has(.notes[open]) .app [data-pin]) { position: relative; }
+.scr:has(.notes[open]) .app [data-pin]::after { content: attr(data-pin); position: absolute; top: -9px; right: -9px; z-index: 5; width: 22px; height: 22px; border-radius: 999px; background: var(--ch-hi); color: #fff; font: 700 12px/22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; text-align: center; box-shadow: 0 0 0 2px #fff; letter-spacing: 0; text-transform: none; }
+.hint { margin: 0 0 10px; color: var(--ch-muted); font-size: 14px; line-height: 1.4; display: block; }
+textarea.cbox { width: 100%; min-height: 120px; resize: vertical; border: 1px solid var(--ch-line); border-radius: 14px; padding: 12px; font: inherit; font-size: 16px; line-height: 1.4; background: #FCFCFB; color: var(--ch-ink); }
+textarea.cbox:focus { outline: 2px solid var(--ch-hi); outline-offset: 1px; }
+.btn { display: block; width: 100%; min-height: 48px; border: 0; border-radius: 14px; background: var(--ch-accent); color: #fff; font-weight: 700; font-size: 16px; margin-top: 10px; }
+.btn.quiet { background: var(--ch-bg); color: var(--ch-ink); }
+.btn[disabled] { opacity: .45; }
+.msg { margin: 8px 0 0; font-size: 14px; color: var(--ch-muted); line-height: 1.4; }
+.msg:empty { display: none; }
+.msg.ok { color: #1F7A45; } .msg.bad { color: #B3261E; }
+p.plain { margin: 10px 0 0; font-size: 14px; color: var(--ch-muted); line-height: 1.4; }
+.mine { border-top: 1px solid var(--ch-line); margin-top: 14px; padding-top: 12px; font-size: 14px; color: var(--ch-muted); }
+.mine[hidden], textarea.copyout[hidden] { display: none; }
+textarea.copyout { width: 100%; min-height: 110px; margin-top: 8px; font: inherit; font-size: 13px; border: 1px solid var(--ch-line); border-radius: 12px; padding: 10px; }
+/* The list of every screen */
+.lst { position: absolute; inset: 0; overflow-y: auto; padding: 14px 16px 20px; }
+.list-group { margin: 10px 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ch-muted); }
+.list-item { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; text-decoration: none; color: var(--ch-ink); border: 1px solid var(--ch-line); background: var(--ch-card); border-radius: 14px; padding: 10px 12px; min-height: 56px; margin: 0 0 7px; }
+.list-item .n { flex: none; width: 30px; height: 30px; border-radius: 9px; background: var(--ch-bg); display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+.list-item b { display: block; font-size: 15px; }
+.list-item small { display: block; color: var(--ch-muted); font-size: 13px; margin-top: 1px; }
+.toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%) translateY(20px); background: var(--ch-ink); color: #fff; font-size: 14px; padding: 10px 14px; border-radius: 12px; opacity: 0; pointer-events: none; transition: .2s; z-index: 30; width: max-content; max-width: 90%; text-align: center; }
+.toast.on { opacity: 1; transform: translateX(-50%); }
+.empty { padding: 40px 24px; text-align: center; color: var(--ch-muted); }
+@media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+/* A tap that's a button in the screens file is a link here, so it works with no script. It starts
+   from a button's own look (:where, so every style of the screen's own wins). */
+:where(a[data-b]) { display: inline-block; padding: 1px 6px; border: 2px outset ButtonBorder; background-color: ButtonFace; color: inherit; font: inherit; text-align: center; text-decoration: none; align-content: center; cursor: pointer; }
+:where(.app a[data-go]) { -webkit-tap-highlight-color: transparent; }
+
+/* ---------- The app's building blocks: themed by the variables on .app ----------
+   A screens file sets the variables (its own theme) and can add its own styles. */
+.app {
+  --bg: #FFFFFF; --surface: #F6F6F4; --ink: #1C1C1E; --muted: #6B6B70; --line: #E6E6E1;
+  --accent: #1C1C1E; --accent-ink: #FFFFFF; --accent-soft: #EFEFEC; --warn: #B3261E; --warn-soft: #FBEAE7;
+  --amber: #8A5A00; --amber-soft: #FBF1DA; --good: #2F6B45; --good-soft: #E5F1E8;
+  --radius: 16px; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --title: 28px;
+  background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.4;
+}
+.screen { min-height: 100%; display: flex; flex-direction: column; }
+.screen > .a-pad { flex: 1; }
+.a-pad { padding: 18px 20px 24px; }
+.a-eyebrow { margin: 0; font-size: 14px; color: var(--muted); }
+.a-title { margin: 2px 0 4px; font-size: var(--title); line-height: 1.15; letter-spacing: -.02em; font-weight: 750; }
+.a-sub { margin: 0 0 14px; color: var(--muted); }
+.a-h2 { margin: 22px 0 10px; font-size: 18px; font-weight: 700; }
+.a-center { text-align: center; }
+.a-card { background: var(--surface); border-radius: var(--radius); padding: 14px; }
+.a-row { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin: 0 0 8px; border-radius: var(--radius); background: var(--surface); border: 0; text-align: left; min-height: 60px; color: var(--ink); font: inherit; }
+.a-ic { flex: none; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; background: var(--accent-soft); }
+.a-row .m { flex: 1; min-width: 0; }
+.a-row .m b { display: block; font-weight: 650; }
+.a-row .m small { display: block; color: var(--muted); font-size: 14px; }
+.a-tag { flex: none; font-size: 13px; font-weight: 650; padding: 4px 9px; border-radius: 999px; background: var(--good-soft); color: var(--good); }
+.a-tag.today { background: var(--warn-soft); color: var(--warn); }
+.a-tag.soon { background: var(--amber-soft); color: var(--amber); }
+.a-btn { display: block; width: 100%; min-height: 52px; margin-top: 14px; border: 0; border-radius: var(--radius); background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 700; font-size: 17px; }
+.a-btn.ghost { background: var(--accent-soft); color: var(--ink); }
+.a-btn.dark { background: #111; color: #fff; }
+.a-link { border: 0; background: none; color: var(--accent); font: inherit; font-weight: 650; min-height: 44px; padding: 0 4px; }
+.a-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.a-chips span { padding: 7px 12px; border-radius: 999px; background: var(--good-soft); color: var(--good); font-size: 14px; font-weight: 600; }
+.a-chips span.need { background: var(--surface); color: var(--muted); }
+.a-steps { margin: 0; padding-left: 22px; }
+.a-steps li { margin: 0 0 10px; padding-left: 4px; }
+.a-hero { border-radius: calc(var(--radius) + 6px); display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 48px; background: var(--accent-soft); }
+.a-field { display: block; margin: 0 0 12px; }
+.a-field span { display: block; font-size: 14px; color: var(--muted); margin-bottom: 5px; }
+.a-input { width: 100%; min-height: 48px; border: 1px solid var(--line); border-radius: 12px; padding: 12px; font: inherit; background: var(--bg); color: var(--ink); }
+.a-setrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.a-setrow small { display: block; color: var(--muted); font-size: 14px; }
+.a-toggle { flex: none; width: 51px; height: 31px; border-radius: 999px; background: var(--good); position: relative; border: 0; }
+.a-toggle::before { content: ""; position: absolute; top: 2px; right: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.a-toggle.off { background: var(--line); }
+.a-toggle.off::before { right: auto; left: 2px; }
+.a-notif { display: flex; gap: 12px; align-items: flex-start; background: var(--surface); border-radius: var(--radius); padding: 12px; margin: 14px 0; }
+.a-notif .ap { flex: none; width: 36px; height: 36px; border-radius: 9px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-size: 18px; font-weight: 700; }
+/* An empty app icon shows a bell, so a notification never shows a blank square */
+.a-notif .ap:empty::before { content: ""; width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--ic-bell) center / contain no-repeat; mask: var(--ic-bell) center / contain no-repeat; }
+.a-notif b { font-size: 14px; } .a-notif p { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
+.a-tabs { position: sticky; bottom: 0; display: flex; background: var(--bg); border-top: 1px solid var(--line); padding: 6px 4px 8px; z-index: 2; }
+.a-tabs button { flex: 1; border: 0; background: none; min-height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: inherit; font-size: 11px; font-weight: 600; color: var(--muted); }
+.a-tabs button .i { font-size: 20px; line-height: 1; }
+/* Line icons that take the theme's colours: <span class="i" data-icon="home"></span>. Use these in a
+   tab bar rather than emoji, which keep their own colours whatever the style. */
+.i[data-icon] { display: inline-grid; place-items: center; min-width: 24px; min-height: 24px; }
+.i[data-icon]::before { content: ""; width: 24px; height: 24px; background: currentColor; -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; }
+.a-foot { position: sticky; bottom: 0; z-index: 2; margin-top: auto; padding: 10px 20px 14px; background: var(--bg); border-top: 1px solid var(--line); }
+.a-foot .a-btn { margin-top: 0; }
+.a-tabs button[aria-current="page"] { color: var(--accent); }
+/* The icon set: home, list, plus, settings, sun, calendar, search, person, heart, chat, bell, star, cart, box */
+.app { --ic-home: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 11l8-7 8 7'/><path d='M6 9.5V20h4.5v-5.5h3V20H18V9.5'/></svg>"); }
+.i[data-icon="home"] { --ic: var(--ic-home); }
+.app { --ic-list: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M9 6h11M9 12h11M9 18h11'/><path d='M4.5 6h.01M4.5 12h.01M4.5 18h.01' stroke-width='3'/></svg>"); }
+.i[data-icon="list"] { --ic: var(--ic-list); }
+.app { --ic-plus: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 5v14M5 12h14'/></svg>"); }
+.i[data-icon="plus"] { --ic: var(--ic-plus); }
+.app { --ic-settings: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 7h9M17 7h3M4 17h3M11 17h9'/><circle cx='15' cy='7' r='2'/><circle cx='9' cy='17' r='2'/></svg>"); }
+.i[data-icon="settings"] { --ic: var(--ic-settings); }
+.app { --ic-sun: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='4'/><path d='M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4'/></svg>"); }
+.i[data-icon="sun"] { --ic: var(--ic-sun); }
+.app { --ic-calendar: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='4' y='5' width='16' height='15' rx='2'/><path d='M4 10h16M8 3v4M16 3v4'/></svg>"); }
+.i[data-icon="calendar"] { --ic: var(--ic-calendar); }
+.app { --ic-search: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='11' cy='11' r='6'/><path d='M20 20l-4.5-4.5'/></svg>"); }
+.i[data-icon="search"] { --ic: var(--ic-search); }
+.app { --ic-person: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='8' r='4'/><path d='M4.5 20c1.4-3.6 4.2-5.5 7.5-5.5s6.1 1.9 7.5 5.5'/></svg>"); }
+.i[data-icon="person"] { --ic: var(--ic-person); }
+.app { --ic-heart: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z'/></svg>"); }
+.i[data-icon="heart"] { --ic: var(--ic-heart); }
+.app { --ic-chat: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z'/></svg>"); }
+.i[data-icon="chat"] { --ic: var(--ic-chat); }
+.app { --ic-bell: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z'/><path d='M10 20.5h4'/></svg>"); }
+.i[data-icon="bell"] { --ic: var(--ic-bell); }
+.app { --ic-star: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 4l2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z'/></svg>"); }
+.i[data-icon="star"] { --ic: var(--ic-star); }
+.app { --ic-cart: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 4h2l2.2 10.5h10.6L20 8H6.2'/><circle cx='9' cy='19' r='1.5'/><circle cx='17' cy='19' r='1.5'/></svg>"); }
+.i[data-icon="cart"] { --ic: var(--ic-cart); }
+.app { --ic-box: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 8l8-4 8 4v8l-8 4-8-4z'/><path d='M4 8l8 4 8-4M12 12v8'/></svg>"); }
+.i[data-icon="box"] { --ic: var(--ic-box); }
+</style>
+<!--MOCKUP:SCREENS-->
+</head>
+<body>
+<!--MOCKUP:PAGE-->
+<div class="toast" id="toast" role="status"></div>
+<script>
+// Extras only: the page moves between screens with plain links and works with no script. This keeps
+// each screen's comment (and sends it, where the page can), makes Copy all work, and shows a
+// button's note when it's tapped. Old-style JavaScript, every part inside try, so a viewer that
+// stops it loses only these extras.
+(function () {
+  'use strict';
+  try {
+    var each = function (sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); };
+    var meta = function (n, d) { var m = document.querySelector('meta[name="' + n + '"]'); return m ? m.getAttribute('content') : d; };
+    var up = function (el, cls) { while (el && el.nodeType === 1) { if (el.classList && el.classList.contains(cls)) return el; el = el.parentNode; } return null; };
+    var APP = meta('mockup-app', 'Your app');
+    var toastTimer = null;
+    var toast = function (t) {
+      var x = document.getElementById('toast'); if (!x) return;
+      x.textContent = t; x.classList.add('on');
+      clearTimeout(toastTimer); toastTimer = setTimeout(function () { x.classList.remove('on'); }, 2600);
+    };
+
+    // A tap on a noted button that doesn't move shows its note
+    document.addEventListener('click', function (e) {
+      try {
+        var n = e.target;
+        while (n && n.nodeType === 1 && !n.hasAttribute('data-note')) n = n.parentNode;
+        if (!n || n.nodeType !== 1 || n.hasAttribute('data-go') || !up(n, 'app')) return;
+        if (!up(n, 'scr').querySelector('.notes[open]')) toast(n.getAttribute('data-note'));
+      } catch (err) { /* only an extra */ }
+    });
+
+    // ---------- Comments ----------
+    // Every comment is kept on this phone (so it can be copied into the chat), and, when the page is
+    // published as a Claude artifact page with the comments capability, also in the page's own
+    // comments, sent to Claude when this viewer can do that.
+    var KEY = 'lw-mockup:' + APP + ':comments';
+    var mem = [];
+    var loadMine = function () { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return mem; } };
+    var saveMine = function (list) { mem = list; try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) { /* this viewer keeps nothing */ } };
+    var C = null, posting = 'local';
+    var where = 'on this phone';
+    var refreshSend = function () {
+      each('[data-send]', function (b) { b.textContent = posting === 'claude' ? 'Send to Claude' : posting === 'page' ? 'Post comment' : 'Save comment'; });
+    };
+    var refreshMine = function () {
+      var list = loadMine(), one = list.length === 1;
+      var says = list.length ? 'You have ' + (one ? '1 comment' : list.length + ' comments') + ' ' + where + '.' : '';
+      if (list.length) says += posting === 'claude' ? ' Claude already has the ones you sent.' : one ? ' Copy it and paste it in the chat with Claude.' : ' Copy them and paste them in the chat with Claude.';
+      each('[data-mine]', function (m) {
+        m.hidden = !list.length;
+        var c = m.querySelector('[data-count]'); if (c) c.textContent = says;
+        var o = m.querySelector('.copyout'); if (o) o.hidden = true;
+      });
+    };
+    var allText = function () {
+      return document.title + ', my comments:\n' + loadMine().map(function (c) { return '• ' + c.name + (c.variant ? ' (' + c.variant + ')' : '') + ': ' + c.text; }).join('\n');
+    };
+    try {
+      if (window.claude && typeof window.claude.use === 'function') {
+        window.claude.use('comments').then(function (ns) {
+          if (!ns) return;
+          C = ns; posting = 'page';
+          if (typeof ns.canSendToClaude === 'function') {
+            ns.canSendToClaude().then(function (v) { if (v === 'available') posting = 'claude'; refreshSend(); refreshMine(); }, function () {});
+          }
+          refreshSend();
+        }, function () {});
+      }
+    } catch (e) { /* not on an artifact page */ }
+    var send = function (b) {
+      var panel = up(b, 'panel'), box = panel.querySelector('textarea.cbox'), msg = panel.querySelector('[data-msg]');
+      var text = box.value.replace(/^\s+|\s+$/g, '');
+      if (!text) { msg.className = 'msg bad'; msg.textContent = 'Write or say something first.'; box.focus(); return; }
+      var entry = { screen: box.getAttribute('data-screen'), name: box.getAttribute('data-name'), variant: box.getAttribute('data-variant') || '', text: text, at: new Date().toISOString() };
+      var list = loadMine(); list.push(entry); saveMine(list);
+      if (!C) { box.value = ''; msg.className = 'msg ok'; msg.textContent = 'Saved ' + where + '.'; refreshMine(); return; }
+      b.disabled = true; msg.className = 'msg'; msg.textContent = 'Sending…';
+      var root = up(b, 'scr').querySelector('[data-screen-root]');
+      var full = entry.name + (entry.variant ? ' (' + entry.variant + ')' : '') + ': ' + text;
+      C.anchorFor(root).then(function (anchor) {
+        return posting === 'claude' ? C.sendToClaude({ anchor: anchor, text: full }) : C.create({ anchor: anchor, text: full });
+      }).then(function () {
+        box.value = ''; msg.className = 'msg ok';
+        msg.textContent = posting === 'claude' ? 'Sent to Claude. The answer comes in the comments, and the page updates.' : 'Posted on the page. Claude reads it when you say you\'ve left comments.';
+        refreshMine();
+      }, function (err) {
+        var code = err && err.code;
+        msg.className = 'msg bad';
+        if (code === 'consent_required') msg.textContent = 'Not posted: the page needs your OK to comment as you. It\'s saved on this phone, so you can copy it into the chat instead.';
+        else if (code === 'claude_unavailable') { posting = 'page'; refreshSend(); msg.textContent = 'Claude can\'t take it from here right now. Tap Post comment, or copy your comments into the chat.'; }
+        else if (code === 'forbidden' || code === 'not_granted' || code === 'unavailable') { C = null; posting = 'local'; refreshSend(); msg.textContent = 'Commenting from the page is off here. It\'s saved on this phone: copy your comments into the chat.'; }
+        else msg.textContent = 'That didn\'t go through. It\'s saved on this phone, so nothing is lost: copy your comments into the chat.';
+        refreshMine();
+      }).then(function () { b.disabled = false; }, function () { b.disabled = false; });
+    };
+    each('[data-send]', function (b) { b.addEventListener('click', function () { try { send(b); } catch (e) { /* the box keeps the words */ } }); });
+    each('[data-copyall]', function (b) {
+      b.addEventListener('click', function () {
+        try {
+          var t = allText(), out = up(b, 'mine').querySelector('.copyout');
+          var done = function () { toast('Copied. Paste it in the chat with Claude.'); };
+          var fallback = function () { out.hidden = false; out.value = t; out.focus(); out.select(); toast('Select all and copy, then paste it in the chat.'); };
+          try { navigator.clipboard.writeText(t).then(done, fallback); } catch (e) { fallback(); }
+        } catch (e) { /* only an extra */ }
+      });
+    });
+    refreshSend();
+    refreshMine();
+  } catch (e) { /* the page works without its extras */ }
+})();
+</script>
+</body>
+</html>

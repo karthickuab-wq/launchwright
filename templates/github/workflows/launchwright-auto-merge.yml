@@ -1,0 +1,147 @@
+# Puts Claude's finished, reviewed work into the app's main version by itself, when the user chose that
+# (merges "automatic" in launchwright/kit.json on main; the setup assistant asks once). The kit writes this
+# file to .github/workflows/ in an app's repo; the guard refuses that folder to agents, so only setup or a kit
+# update the user accepts changes it.
+#
+# Why a workflow: on GitHub Free a private repository has no auto-merge, branch protection or rulesets
+# (they need GitHub Pro), so GitHub itself can't hold a merge until checks pass. This workflow is the gate.
+# It runs only for a push whose newest commit says [reviewed], which the coordinator adds only after the
+# reviewer passed everything on the working branch, so every other push uses no Actions minutes.
+#
+# 1. gate: main's own copy of launchwright/scripts/merge-gate.mjs (never this branch's) reads the setting,
+#    the working branch and the guard's settings from main. It stops for: no "automatic" setting, a branch
+#    other than the working branch, any kit/ branch, no [reviewed] on the newest commit, or a change to
+#    what runs on GitHub or Expo, the kit, the guard, the rules, the app's Expo and store settings, a host's
+#    deploy settings, or text the user approved. Those wait for the user's own Merge tap on GitHub.
+# 2. checks: the app's install, type check and tests (and its own check, if it has one), then "the app really
+#    runs" (D-72): its web build opened screen by screen in a real browser at a phone's size, with main's own
+#    copy of launchwright/scripts/app-runs.mjs and its Playwright config, never this branch's, so the branch it
+#    checks can't weaken it; its settings (sample and skipped screens, allowed errors) come from main's
+#    launchwright/kit.json. An app with no Playwright test package gets the starters' version for the run, from
+#    main's copy, before the browser is downloaded. Read-only access, 30 minutes at most. Any failure, or a
+#    missing type check or test script, stops it.
+# 3. merge: only after both passed, merges exactly the reviewed commit into main with GitHub's merge API and
+#    a plain message that carries no release word, so a merge never starts a store send or a production
+#    release by itself. Those still wait for the user's Approve tap on Expo.
+#
+# Limits: a branch can change this file for its own push, so the guard keeping agents out of .github/ is
+# what holds that. A merge made with GITHUB_TOKEN starts no other GitHub Actions workflow. Whether a host's
+# or Expo's GitHub app acts on it isn't verified: for an app whose host puts main live, assume a merge here
+# puts the change live.
+name: launchwright-auto-merge
+on:
+  push:
+    branches-ignore: ['main', 'kit/**']
+permissions: {}
+concurrency:
+  group: launchwright-auto-merge
+  cancel-in-progress: false
+jobs:
+  gate:
+    name: Is it ready to go in?
+    if: ${{ contains(github.event.head_commit.message, '[reviewed]') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      go: ${{ steps.gate.outputs.go }}
+      app_path: ${{ steps.gate.outputs.app_path }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: gate
+        name: Read the setting and the change, from main
+        env:
+          BRANCH: ${{ github.ref_name }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          if ! git show origin/main:launchwright/scripts/merge-gate.mjs > "$RUNNER_TEMP/merge-gate.mjs" 2>/dev/null; then
+            echo "go=false" >> "$GITHUB_OUTPUT"
+            echo "Launchwright isn't on the app's main version yet, so this change waits for your Merge tap on GitHub." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          node "$RUNNER_TEMP/merge-gate.mjs" --base origin/main --head "$HEAD_SHA" --branch "$BRANCH"
+
+  checks:
+    name: Install, type check, tests, and the app really runs
+    needs: gate
+    if: ${{ needs.gate.outputs.go == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: ${{ needs.gate.outputs.app_path }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run check --if-present
+      - name: Main's own copy of the kit's checks, never this branch's
+        working-directory: ${{ github.workspace }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/main"
+          git archive origin/main launchwright | tar -x -C "$RUNNER_TEMP/main"
+      - name: Ready for the browser check (main's copy adds Playwright's test package for the run if the app has none)
+        run: node "$RUNNER_TEMP/main/launchwright/scripts/app-runs.mjs" --dir . --prepare
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('**/package-lock.json') }}
+      - run: npx playwright install --with-deps chromium
+      - name: The app really runs
+        # Its settings come from main's launchwright/kit.json only: app-runs ignores these in CI, and they're
+        # cleared here too, since earlier steps ran the branch's own code.
+        env:
+          SAMPLE_ROUTES: ''
+          SKIP_ROUTES: ''
+          LW_SMOKE_ALLOW: ''
+        run: node "$RUNNER_TEMP/main/launchwright/scripts/app-runs.mjs" --dir .
+      - if: ${{ failure() }}
+        run: echo "A check didn't pass, so nothing went in. Claude fixes it, and the change goes in once every check passes." >> "$GITHUB_STEP_SUMMARY"
+
+  merge:
+    name: Put it into main
+    needs: [gate, checks]
+    if: ${{ needs.gate.outputs.go == 'true' && needs.checks.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Merge the reviewed commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          # The setting once more, from main, right before the merge: the user may have changed it meanwhile.
+          merges=$(gh api -H 'Accept: application/vnd.github.raw+json' "repos/$REPO/contents/launchwright/kit.json?ref=main" | jq -r '.merges // ""')
+          if [ "$merges" != "automatic" ]; then
+            echo "The setting on main is no longer automatic, so this change waits for your Merge tap on GitHub." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          name=$(printf '%s' "$BRANCH" | tr -cd 'A-Za-z0-9._/-')
+          message="Launchwright: reviewed work from $name (${HEAD_SHA:0:7}), every check passed"
+          code=$(jq -n --arg head "$HEAD_SHA" --arg msg "$message" '{base: "main", head: $head, commit_message: $msg}' \
+            | curl -sS -o "$RUNNER_TEMP/merge.json" -w '%{http_code}' -X POST \
+                -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' -H 'X-GitHub-Api-Version: 2022-11-28' \
+                "$GITHUB_API_URL/repos/$REPO/merges" --data @-)
+          case "$code" in
+            201) echo "It went in: main now has the reviewed work from $name." >> "$GITHUB_STEP_SUMMARY" ;;
+            204) echo "Nothing new to put in: main already had it." >> "$GITHUB_STEP_SUMMARY" ;;
+            409) echo "Main changed in a way that clashes with this work, so nothing went in. Claude sorts out the clash first." >> "$GITHUB_STEP_SUMMARY"; exit 1 ;;
+            *) echo "GitHub didn't take the merge (answer $code), so nothing went in." >> "$GITHUB_STEP_SUMMARY"; exit 1 ;;
+          esac

@@ -1,0 +1,16 @@
+# Puts the web app on a preview link on Expo Hosting, for checkpoints (spec screen 15), run on Expo's servers.
+# The kit copies this file to .eas/workflows/ in the project; that folder is protected from agents, so only
+# a kit update or setup writes it. It runs only for a push whose message says [checkpoint]. It always deploys
+# to the alias "checkpoint", so the link stays the same: https://<preview name>--checkpoint.expo.app
+# It never deploys to production (no "prod"), never uses the production environment's keys, and never submits.
+name: web-preview
+on:
+  push:
+    branches: ['main']
+    if: ${{ contains(github.commit_message, '[checkpoint]') }}
+jobs:
+  deploy_preview:
+    environment: preview
+    type: deploy
+    params:
+      alias: checkpoint

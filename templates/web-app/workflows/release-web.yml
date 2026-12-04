@@ -1,0 +1,32 @@
+# Puts the web app live at its production address on Expo Hosting, only after the user taps Approve on
+# this run's page on expo.dev (spec screens 17 and 18). The kit copies this file to .eas/workflows/ in the
+# project; that folder is protected from agents, so only a kit update or setup writes it.
+# A push whose message says [release-web] starts it: it deploys this version to the alias "release"
+# first, so the user can open it at https://<preview name>--release.expo.app before approving. Nothing
+# changes at the production address until someone signed in to the user's Expo account approves; the
+# project's Claude has no Expo sign-in, so that tap is always the user's. Reject, or 30 days with no
+# answer, and production stays as it was.
+# A rollback is the same run on the last good version (the after-launch skill).
+name: release-web
+on:
+  push:
+    branches: ['main']
+    if: ${{ contains(github.commit_message, '[release-web]') }}
+jobs:
+  deploy_release_preview:
+    name: Put this version at the release link
+    environment: preview
+    type: deploy
+    params:
+      alias: release
+  approve:
+    name: Put this version live?
+    needs: [deploy_release_preview]
+    type: require-approval
+  deploy_production:
+    name: Put it live at the production address
+    needs: [deploy_release_preview, approve]
+    environment: production
+    type: deploy
+    params:
+      prod: true

@@ -1,0 +1,16 @@
+{
+  "approved": null,
+  "version1": {
+    "coreJob": null,
+    "includes": [],
+    "later": []
+  },
+  "baseline": {
+    "finish": null,
+    "phases": []
+  },
+  "notApplicable": [],
+  "pieces": [],
+  "checkpoints": [],
+  "userTasks": []
+}

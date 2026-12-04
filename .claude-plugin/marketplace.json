@@ -1,0 +1,15 @@
+{
+  "name": "launchwright",
+  "description": "Launchwright: idea to store-ready app, built for you overnight on your Claude plan.",
+  "owner": {
+    "name": "karthickuab-wq",
+    "url": "https://github.com/karthickuab-wq"
+  },
+  "plugins": [
+    {
+      "name": "launchwright",
+      "source": "./",
+      "description": "Idea to store-ready app, built for you overnight on your Claude plan. No extra AI subscription. To start, say: Launchwright, I have an app idea."
+    }
+  ]
+}
