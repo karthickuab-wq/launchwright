@@ -136,6 +136,7 @@ test('the check refuses what it must, each shown on a broken copy', () => {
     ['a deploy script', (d) => json(d, 'package.json', (p) => ({ ...p, scripts: { ...p.scripts, deploy: 'eas deploy --prod' } })), '"deploy"'],
     ['a package from a folder', (d) => json(d, 'package.json', (p) => ({ ...p, dependencies: { ...p.dependencies, helper: 'file:./helper' } })), 'The package "helper" in dependencies comes from "file:./helper", not the npm registry'],
     ['a package from GitHub', (d) => json(d, 'package.json', (p) => ({ ...p, devDependencies: { ...p.devDependencies, tool: 'someone/tool' } })), 'The package "tool" in devDependencies comes from "someone/tool"'],
+    // example.org is a fake address; the test writes it into a copy of package.json and installs nothing.
     ['a package from git', (d) => json(d, 'package.json', (p) => ({ ...p, optionalDependencies: { tool: 'git+https://example.org/tool.git' } })), 'The package "tool" in optionalDependencies comes from'],
     ['a package under another name', (d) => json(d, 'package.json', (p) => ({ ...p, peerDependencies: { react: 'npm:other-react@1.0.0' } })), 'The package "react" in peerDependencies comes from'],
     ['a package from a tarball', (d) => json(d, 'package.json', (p) => ({ ...p, dependencies: { ...p.dependencies, helper: 'helper-1.0.0.tgz' } })), 'The package "helper" in dependencies comes from'],
@@ -274,6 +275,7 @@ test('the check refuses what it must, each shown on a broken copy', () => {
     }, 'a job here holds only'],
     ['a script that runs inside Expo\'s build', (d) => json(d, 'package.json', (p) => ({ ...p, scripts: { ...p.scripts, 'eas-build-post-install': 'node x.js' } })), 'looks like a deploy or release'],
     ['a message job that can print a production key', (d) => {
+      // a workflow that would print a secret, written into a test copy so the check refuses it; no secret exists here.
       edit(d, `${WF}/${CHECKPOINT}`, (s) => `${s}\n  tell:\n    type: slack\n    params:\n      message: '\${{ env.STRIPE_SECRET_KEY }}'\n`);
     }, 'is a "slack" job'],
     ['a job id that YAML reads as a number', (d) => {
@@ -496,7 +498,7 @@ test('the check accepts the same workflows written another way', () => {
     for (const f of files) edit(dir, `${WF}/${f}`, (s) => s.replace("branches: ['main']", 'branches: ["main"]').replace(/\njobs:\n/, '\njobs:\n# the jobs\n'));
     assert.deepEqual(check(dir, { starter: true }), [], 'double-quoted branches and a comment line are fine');
     for (const f of files) {
-      edit(dir, `${WF}/${f}`, (s) => s.replace(/^( *)(needs|branches): \[(.*)\]$/gm, (m, sp, key, items) => `${sp}${key}:\n${items.split(',').map((x) => `${sp}  - ${x.trim()}`).join('\n')}`));
+      edit(dir, `${WF}/${f}`, (s) => s.replace(/^( *)(needs|branches): \[(.*)\]$/gm, (m, sp, field, items) => `${sp}${field}:\n${items.split(',').map((x) => `${sp}  - ${x.trim()}`).join('\n')}`));
     }
     assert.deepEqual(check(dir, { starter: true }), [], 'needs and branches written as block lists are fine');
   });
@@ -521,6 +523,7 @@ test('quick test updates: a trailing comment is fine, the store setting may come
     assert.deepEqual(check(dir, {}), [], 'the starter\'s app.config.js with other spacing and a comment line passes');
     writeFileSync(join(dir, 'app.config.js'), "module.exports = ({ config }) => ({\n  ...config,\n  android: { ...config.android, config: { ...config.android.config, googleMaps: { apiKey: process.env.EXPO_PUBLIC_GOOGLE_MAPS_ANDROID_KEY } } },\n  updates: { ...config.updates, enabled: process.env.LW_STORE_BUILD !== '1' },\n});\n");
     assert.deepEqual(check(dir, {}), [], 'the Maps form passes');
+    // 'test-key' is a fake value, set only for this test and removed after it; no real key is read or sent.
     process.env.EXPO_PUBLIC_GOOGLE_MAPS_ANDROID_KEY = 'test-key';
     try {
       const maps = createRequire(join(dir, 'app.config.js'))(join(dir, 'app.config.js'))({ config: JSON.parse(readFileSync(join(dir, 'app.json'), 'utf8')).expo });
@@ -548,6 +551,7 @@ test('quick test updates: a trailing comment is fine, the store setting may come
 
 test('the starter check refuses a network call, ready mode refuses placeholders, and a finished app passes', () => {
   withCopy((dir) => {
+    // a fake address written into a copy of a screen, so the check can refuse it; nothing is fetched.
     edit(dir, 'src/app/(tabs)/more.tsx', (s) => `${s}\nfetch('https://example.org');\n`);
     failsWith(check(dir, { starter: true }), 'network call');
     assert.deepEqual(check(dir, {}), [], 'an app may make calls once it has them; only the starter may not');

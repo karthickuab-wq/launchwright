@@ -22,6 +22,28 @@
 // - starting Claude Code sessions, ending programs by name, and shutting the computer down.
 // It also reads the package.json scripts and shell scripts a command runs, and checks the tools of
 // other services (MCP): GitHub's are for reading only, and tools named for a hard stop are refused.
+// For a reader of this file: most of it is lists of text the guard refuses, matched against the
+// command, edit or read Claude is about to make. Names of decoding and run-text calls (eval, atob,
+// b64decode and the like), key-like variable names (DATABASE_URL, names containing TOKEN, SECRET or
+// PASSWORD), web addresses and download commands appear here only as patterns to refuse. This file
+// never decodes text in order to run it: its one decoder, decodeAnsiC, turns a shell $'...' string
+// into plain text so the checks see what the shell would run. It runs no text as code, never prints,
+// keeps or sends a key, and makes no network call; the only program it starts is git, locally, to
+// read which files a commit changes. What it does read, all locally: its settings files
+// (launchwright/guard/guard.json, launchwright/kit.json), the app's eas.json when an edit to it is
+// checked, and the name in the plugin's own plugin.json;
+// the package.json scripts, shell scripts and patch files a command would run, and any program run
+// by its path (files up to 256 KB, kept only if text), to tell from its first line whether it is a shell script (a
+// key file named as a script, such as `source .env`, is read only to check it, then refused); the
+// names, not contents, of entries in folders a call touches: one level down to find projects, and,
+// for a read or search over a folder, the whole tree below it (up to 20,000 entries, skipping
+// node_modules, .git and build folders: .expo, dist, web-build) to spot key files such as .env;
+// when a `find` would remove files by name, the names in the project's protected folders (the
+// kit's, approved text, real users' data, and .claude; up to 5,000 in all) to see whether its
+// pattern matches one; where symbolic links point; and the HOME, USERPROFILE and VIRTUAL_ENV
+// environment variables, to find the user's home folder and whether a Python environment is active.
+// Its only output is a refusal reason or null.
+//
 // What it can't see: code in other languages run from a file (`node x.mjs`), names built up
 // inside code ('AG' + 'ENTS.md'), and what installed packages' own install scripts do.
 //
@@ -405,6 +427,7 @@ const BUILT_IN_HOSTS = {
 // Keys that are always keys, whatever the project: never printed, expanded or looked up.
 const BUILT_IN_KEYS = ['EXPO_TOKEN', 'NTFY_TOPIC', 'GITHUB_TOKEN', 'GH_TOKEN', 'ANTHROPIC_API_KEY', 'OPENAI_API_KEY', 'STRIPE_SECRET_KEY', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_ACCESS_TOKEN', 'VERCEL_TOKEN', 'NETLIFY_AUTH_TOKEN', 'FIREBASE_TOKEN', 'AWS_SECRET_ACCESS_KEY', 'NPM_TOKEN', 'CLAUDE_CODE_OAUTH_TOKEN'];
 // A name that looks like a key's (`STRIPE_SECRET_KEY`, `MY_API_TOKEN`, `DB_PASSWORD`).
+// Matched against commands: a command that prints or expands such a name is refused.
 const KEYISH = /^[A-Za-z0-9_]*(SECRET|TOKEN|PASSWORD|PASSWD|PRIVATE|API_?KEY|ACCESS_?KEY|CREDENTIAL|_KEY$|_PAT$|DSN$|DATABASE_URL|DB_URL)[A-Za-z0-9_]*$/i;
 const BUILT_IN_PRODUCTION_SCRIPTS = /^(deploy|release|submit|publish|ship|upload|launch)([:_-]|$)/i;
 
@@ -526,6 +549,8 @@ function decodeAnsiC(command) {
     }
     if (c === '\\' && i + 1 < command.length) { out += c + command[++i]; continue; }
     if (c === "'" || c === '"') { quote = c; out += c; continue; }
+    // Reads a shell $'...' string the way the shell would (\x41 is the letter A), so the guard
+    // checks the same text the shell would run. It only builds text to check; nothing is run or sent.
     if (c === '$' && command[i + 1] === "'") {
       let j = i + 2;
       let s = '';
@@ -899,6 +924,8 @@ const INTERPRETER_REASON = `Starting other programs from inside a node, python o
 // Code that works out at run time which module, function or file it uses (`require('child_' + x)`,
 // `getattr(os, name)`, `eval(…)`, `obj['un' + 'link']`), so no check can read what it does.
 // Security review (Nov 25): names built from pieces got a push and a delete past the checks.
+// A pattern to refuse: these names are matched in the code a command would run. Of them, this file
+// itself calls only String.fromCharCode, in decodeAnsiC, to build text to check.
 const DYNAMIC_CODE = /\brequire\s*\(\s*(?!['"`][^'"`+]*['"`]\s*\))|\bimport\s*\(\s*(?!['"`][^'"`+]*['"`]\s*\))|(?<![.\w$])(eval|exec|compile|execfile)\s*\(|\bnew\s+Function\b|(?<![.\w$])Function\s*\(|\bgetattr\s*\(|\b(globals|locals|vars)\s*\(\s*\)|\b__builtins__\b|\b__dict__\b|\bvm\.run\w*|\bcreateRequire\b|\bmodule\.(require|constructor)\b|\bprocess\.mainModule\b|\bReflect\.(get|apply)\b|\[\s*['"`][^'"`]*['"`]\s*\+|\+\s*['"`][^'"`]*['"`]\s*\]|['"`][^'"`\n]*['"`]\s*\+\s*['"`]|\bString\.fromCharCode\b|\bchr\s*\(|\batob\s*\(|\bBuffer\.from\s*\([^)]*['"](base64|hex)['"]|\bb64decode\b|\bbytes\.fromhex\b|\bcodecs\.decode\b/;
 const DYNAMIC_REASON = `Code that works out at run time which module, function or file it uses (built from pieces, decoded, or run through eval) can't be checked: write the names out, or put the code in a script file and run that (${RULES}).`;
 const HEREDOC_REASON = `The guard couldn't read where that heredoc ends, so it can't tell its text from the commands after it: write the commands out, or put the text in a file with a file edit (${RULES}).`;

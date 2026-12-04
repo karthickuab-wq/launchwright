@@ -94,8 +94,8 @@ const isTracking = (name) => /google-mobile-ads/i.test(name) || name.toLowerCase
 const BLOCKED_JOBS = ['repack', 'update-rollout']; // never in any workflow here
 const TEST_CHANNEL = 'preview'; // the one channel an update job may publish to (D-38)
 const STORE_VAR = 'LW_STORE_BUILD'; // set to "1" by the store build only; app.config.js then turns updates off
-// The keys any job may have (an update job's params may have only channel and platform).
-const UPDATE_KEYS = ['name', 'needs', 'if', 'type', 'environment', 'params'];
+// The fields (map keys) any job may have (an update job's params may have only channel and platform).
+const JOB_FIELDS = ['name', 'needs', 'if', 'type', 'environment', 'params'];
 // The job types a workflow here may use. Expo gives every other type the production environment's keys by
 // default, and a message or doc job can print one (Expo's workflow syntax page).
 const JOB_TYPES = ['build', 'get-build', 'fingerprint', 'update', 'maestro', 'deploy', 'require-approval', 'submit', 'testflight', 'repack', 'update-rollout'];
@@ -888,7 +888,7 @@ export function check(dir, { starter = false, ready = false, store = false } = {
     // update job needs, each read from its own place.
     for (const [id, j] of Object.entries(jobs).filter(([, x]) => x.type === 'update')) {
       if (kind !== 'expo-app' || release || approvals.length) bad(`${rel(file)} has an update job ("${id}") outside a phone app's checkpoint workflow; quick updates go to test versions only, never to store versions.`);
-      const stray = [...Object.keys(j.node).filter((k) => !UPDATE_KEYS.includes(k)), ...Object.keys(j.params).filter((k) => !['channel', 'platform', 'branch'].includes(k)).map((k) => `params: ${k}`)];
+      const stray = [...Object.keys(j.node).filter((k) => !JOB_FIELDS.includes(k)), ...Object.keys(j.params).filter((k) => !['channel', 'platform', 'branch'].includes(k)).map((k) => `params: ${k}`)];
       if (stray.length) bad(`${rel(file)}: the update job "${id}" has a key the check won't read ("${stray[0]}"); an update job has only name, needs, if, type, environment and params, and its params only channel and platform.`);
       if (j.channel !== TEST_CHANNEL || j.branch) bad(`${rel(file)}: the update job "${id}" must name channel: ${TEST_CHANNEL} and no branch, so it reaches only the test version, never the store version.`);
       if (j.platform !== 'android') bad(`${rel(file)}: the update job "${id}" must name platform: android; with none, the update goes to the iPhone too.`);
@@ -910,8 +910,8 @@ export function check(dir, { starter = false, ready = false, store = false } = {
       else if (j.type && !JOB_TYPES.includes(j.type)) bad(`${rel(file)}: the job "${id}" is a "${j.type}" job; workflows here use only ${JOB_TYPES.filter((t) => !BLOCKED_JOBS.includes(t)).join(', ')}.`);
       // A job holds only these keys: env, defaults, outputs and the rest can change what a build runs or set a
       // variable such as LW_STORE_BUILD inside it (Expo's workflow syntax page), and the check doesn't read them.
-      const extra = Object.keys(j.node).filter((k) => !UPDATE_KEYS.includes(k));
-      if (extra.length) bad(`${rel(file)}: the job "${id}" sets ${extra.join(', ')}; a job here holds only ${UPDATE_KEYS.join(', ')}.`);
+      const extra = Object.keys(j.node).filter((k) => !JOB_FIELDS.includes(k));
+      if (extra.length) bad(`${rel(file)}: the job "${id}" sets ${extra.join(', ')}; a job here holds only ${JOB_FIELDS.join(', ')}.`);
       // A submit or TestFlight job sends only the build its own workflow made, after waiting for it: a build named
       // by ID could be any build, such as a test version that checks for updates.
       if (RELEASE_JOBS.includes(j.type)) {

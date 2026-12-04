@@ -7,7 +7,8 @@
 // assets/adaptive-icon.png (1024, transparent, the mark inside the middle two thirds) and
 // assets/favicon.png (48), and icon, android.adaptiveIcon and web.favicon are set in app.json.
 // A web app gets only the favicon. Run it again to remake them.
-// Plain Node 20+, no packages: it writes the PNG files itself.
+// Plain Node 20+, no packages: it writes the PNG files itself. These are the user's own app icons;
+// it doesn't read or use Launchwright's own listing icon.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

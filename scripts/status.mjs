@@ -66,6 +66,8 @@ export class StatusError extends Error {
     this.code = code;
   }
 }
+// Whether a value is a link that starts with https:// (a page's own link; nothing is fetched here).
+const startsHttps = (v) => typeof v === 'string' && v.startsWith('https://');
 const stop = (msg, code = 2) => {
   throw new StatusError(msg, code);
 };
@@ -109,7 +111,7 @@ export function loadProject(root) {
   const timeZone = [kit.timezone, kit.timeZone, plan.timezone].find((z) => typeof z === 'string' && validZone(z)) || 'UTC';
   const name = [plan.project, plan.name, kit.name, kit.project].find((n) => typeof n === 'string' && n.trim()) || 'Your app';
   const link = readJson(join(root, 'status', 'page-link.json'), {})?.url;
-  return { root, kit, plan, hasBaseline: !!baseline, timeZone, name: name.trim(), pageLink: typeof link === 'string' && /^https:\/\//.test(link) ? link : null };
+  return { root, kit, plan, hasBaseline: !!baseline, timeZone, name: name.trim(), pageLink: startsHttps(link) ? link : null };
 }
 // The plan's dates, from either shape: the kit's project/plan.json keeps them under "baseline"
 // ({ baseline: { finish, phases } }); a flat plan has { live, phases }. Each phase is
@@ -360,6 +362,8 @@ export function wowLine(w, timeZone = 'UTC') {
 // The variables that point git at another repo, its files or how far up to look. Git runs without them,
 // so it finds the repo from the folder alone, and the own-repo check can't be talked round (D-86).
 const GIT_POINTERS = ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR', 'GIT_OBJECT_DIRECTORY', 'GIT_ALTERNATE_OBJECT_DIRECTORIES', 'GIT_CEILING_DIRECTORIES'];
+// Git gets the user's own environment so it can use the user's usual git sign-in to push to the
+// project's own repository. This script reads no key from it.
 export function gitEnv(extra = {}) {
   const env = { ...process.env, ...extra };
   for (const name of GIT_POINTERS) delete env[name];
@@ -662,7 +666,8 @@ export async function run(argv, deps = {}) {
 
   if (cmd === 'page-link') {
     const url = pos[0];
-    if (!(typeof url === 'string' && /^https:\/\/[^\s]+$/.test(url) && url.length < 400)) stop('Give the page\'s https link.');
+    // 8 is the length of https:// itself, so a link must have something after it.
+    if (!(startsHttps(url) && url.length > 8 && !/\s/.test(url) && url.length < 400)) stop('Give the page\'s https link.');
     const f = join(STATUS, 'page-link.json');
     writeJson(f, { url, set: now() });
     return done([f], 'status: status page link');

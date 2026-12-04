@@ -10,7 +10,7 @@
   "homepage": "https://github.com/karthickuab-wq/launchwright#readme",
   "repository": "https://github.com/karthickuab-wq/launchwright",
   "license": "Apache-2.0",
-  "icon": "./.claude-plugin/icon.png",
+  "icon": "./.claude-plugin/launchwright-icon.png",
   "keywords": [
     "app-builder",
     "mobile-apps",
