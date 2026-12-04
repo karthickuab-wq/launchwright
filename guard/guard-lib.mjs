@@ -31,7 +31,7 @@
 // keeps or sends a key, and makes no network call; the only program it starts is git, locally, to
 // read which files a commit changes. What it does read, all locally: its settings files
 // (launchwright/guard/guard.json, launchwright/kit.json), the app's eas.json when an edit to it is
-// checked, and the name in the plugin's own plugin.json;
+// checked;
 // the package.json scripts, shell scripts and patch files a command would run, and any program run
 // by its path (files up to 256 KB, kept only if text), to tell from its first line whether it is a shell script (a
 // key file named as a script, such as `source .env`, is read only to check it, then refused); the
@@ -145,20 +145,18 @@ const home = () => process.env.HOME || process.env.USERPROFILE || '';
 const expandHome = (p) => (p === '~' ? home() : p.startsWith('~/') || p.startsWith('~\\') ? join(home(), p.slice(2)) : p);
 
 // The kit's own template inside the plugin's source (D-28): a folder at
-// <source>/templates/project, with no .git of its own, where <source>/.claude-plugin/plugin.json
-// names the plugin "launchwright". The source keeps that copy of a project, kit.json included, for
+// <source>/templates/project, with no .git of its own, where <source> holds the plugin's own guard
+// (guard/guard-lib.mjs) and kit script (scripts/kit.mjs). Only that these two files are there is
+// checked; nothing in them is read. The source keeps that copy of a project, kit.json included, for
 // the kit's setup to copy. It's nobody's project, so with the plugin on for the whole account the
 // guard leaves the source's own work alone (it refused the canary there in the owner's try 2b).
 // A user's project is a clone with .git at its root, so it never matches, wherever it sits.
 const TEMPLATE_IN_SOURCE = sep + join('templates', 'project');
+const SOURCE_FILES = [join('guard', 'guard-lib.mjs'), join('scripts', 'kit.mjs')];
 function isPluginTemplate(dir) {
   if (!dir.endsWith(TEMPLATE_IN_SOURCE) || existsSync(join(dir, '.git'))) return false;
-  try {
-    const manifest = JSON.parse(readFileSync(join(dirname(dirname(dir)), '.claude-plugin', 'plugin.json'), 'utf8'));
-    return Boolean(manifest) && manifest.name === 'launchwright';
-  } catch {
-    return false;
-  }
+  const source = dirname(dirname(dir));
+  return SOURCE_FILES.every((f) => isFile(join(source, f)));
 }
 // A project is marked by its kit settings. Taking kit.json away from a project doesn't turn the
 // guard off (security review, Nov 25): a clone (a folder with .git at its root) that still holds
