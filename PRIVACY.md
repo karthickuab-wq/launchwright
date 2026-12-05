@@ -1,6 +1,6 @@
 # Launchwright privacy policy
 
-Last updated: December 3, 2026
+Last updated: December 4, 2026
 
 Launchwright is a plugin for Claude. It runs inside your own Claude account, and it works with your own GitHub and Expo accounts. Launchwright has no servers of its own, so it never receives or stores anything about you or your apps.
 
@@ -13,6 +13,7 @@ Nothing. Launchwright collects no analytics, does no tracking, and has no accoun
 Everything Launchwright makes stays in places you own:
 
 - **Your ideas, plans and notes:** in your own Claude chats and projects, and in your own GitHub repositories once an app has its own place there.
+- **Which companies you have accounts with:** only each company's name and the date, never a login, password, user name, email address or key, so a build never asks you to sign up twice. A build reads the names from the message that starts it, or, only if you say yes to keeping the list, from an accounts.md file in your Launchwright home on GitHub. It's never written to a public repository.
 - **Your app's code:** pushed to your own GitHub repository; Expo builds it from there, under your Expo account.
 - **Payment and other services your app uses (only if it needs them):** with your consent on each provider's own screen, Claude sets up your app's products, prices and payment links in your own Stripe, RevenueCat or Paddle account, through that provider's connector. The build also tries your app's other services with your test keys. Test or sandbox mode always comes first, and going live is your own step.
 - **Your store and setup pages (only where Claude in Chrome is connected):** Claude fills in your app's name, store listing text and pictures, products and the review replies you approved on Apple's developer site, App Store Connect, Play Console, Firebase, Google Cloud, Expo and GitHub, and on the sign-up, billing, project and key pages of the services your app uses, all in your own Chrome, saving each page as it goes. It also fills in Play Console's invite for a Google service account in your own Google Cloud project, so Expo can upload your app. Agreeing to terms, declarations, sending that invite, submitting for review and sending a reply stay your own taps. For in-app purchases, RevenueCat sends the products you set up to both stores.

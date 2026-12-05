@@ -7,7 +7,7 @@ description: Takes a prototype the user already made in Replit, Lovable, Bolt, v
 
 The user already made a mockup or a working prototype with another tool (Replit, Lovable, Bolt, v0 or similar) and wants Launchwright to take it to a finished app faster. This skill reads it, turns its screens into the first mockup on the kit's own page, reviews its code so nothing that screenshots miss is lost, says honestly what carries over and what gets rebuilt, and hands it to the main path at the market deep dive (D-84).
 
-It's the fourth way in on the front door (`skills/launchwright/SKILL.md`, section 2). Everything the user sees follows the front door's phone and voice rules (section 4): one question at a time, tap options with the recommended one first, and **Where / Do / You'll see** for anything done outside the chat.
+It's the fourth way in on the front door (`skills/launchwright/SKILL.md`, section 2). Everything the user sees follows the front door's phone and voice rules (section 4): one question at a time, answer options with the recommended one first, and **Where / Do / You'll see** for anything done outside the chat.
 
 ## What's in this folder
 

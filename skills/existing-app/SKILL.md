@@ -7,7 +7,7 @@ description: Improves an app the user already has. Use in a Launchwright project
 
 The user brings an app they already have, often half-built with another tool, and wants it finished, fixed or improved. This skill checks it, says honestly what Launchwright can do with it, records how it works today before anything changes, and then takes it through the usual path in small steps the user can undo.
 
-It covers brief item F15 and spec screens E1 to E7. Everything the user sees follows the front door's phone and voice rules (`skills/launchwright/SKILL.md`, section 4): one question at a time, tap-to-answer options with the recommended one first, and **Where / Do / You'll see** for anything done outside the chat.
+It covers brief item F15 and spec screens E1 to E7. Everything the user sees follows the front door's phone and voice rules (`skills/launchwright/SKILL.md`, section 4): one question at a time, answer options with the recommended one first, and **Where / Do / You'll see** for anything done outside the chat.
 
 ## What's in this folder
 

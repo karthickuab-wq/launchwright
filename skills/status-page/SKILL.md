@@ -7,7 +7,7 @@ description: Keeps a Launchwright project's status page up to date. Use, as the 
 
 This skill keeps the user's status page current. The page is a project dashboard they can open any time from a phone; at the top it shows anything that needs them.
 
-It covers brief item F14 and spec section 9, using the kit's status and page scripts. Everything the user sees follows the front door's phone and voice rules (`skills/launchwright/SKILL.md`, section 4): one question at a time, tap-to-answer options with the recommended one first, and **Where / Do / You'll see** for anything done outside the chat.
+It covers brief item F14 and spec section 9, using the kit's status and page scripts. Everything the user sees follows the front door's phone and voice rules (`skills/launchwright/SKILL.md`, section 4): one question at a time, answer options with the recommended one first, and **Where / Do / You'll see** for anything done outside the chat.
 
 In a project, this skill lives in the kit: read this file at launchwright/skills/status-page/SKILL.md, and run the scripts from the repo's top folder, as the kit's AGENTS.md shows. The facts this skill rests on, with sources and dates, are in `skills/status-page/sources.md`. Publishing the page on Claude is in `skills/status-page/publish-claude.md`, the only part of this skill that's Claude-only (spec section 12). A dry run on the sample app is in `skills/status-page/examples/usewell.md`.
 

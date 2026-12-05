@@ -35,7 +35,7 @@ Where each item shows on the page, and the one chat line the skill calls for:
 
 | Moment | Level | On the page | In the chat |
 | --- | --- | --- | --- |
-| Q-receipts asked | blocking | First under "Waiting on you now", as "The build waits for this" | The coordinator asks it, with tap options |
+| Q-receipts asked | blocking | First under "Waiting on you now", as "The build waits for this" | The coordinator asks it, with answer options |
 | Phase P1 starts: the heads-up for the plan's tasks due by P1's last day, Nov 19 (U-recipes-key, U-expo-link, U-apple-entry, U-server) | do-by | Under "Coming up for you", with their do-by days | "Four things on your phone by Nov 19: the recipe key, Expo's project, Apple's entry, the server's name." |
 | U-photos added mid-build | do-by | Under "Waiting on you now", "Do by Nov 21" | Nothing more: the page shows it |
 | Phase P1 finishes | fyi | Foundations done, in the phases | "Foundations are done. Next: the main flow, Today to I cooked it." |

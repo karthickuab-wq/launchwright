@@ -278,18 +278,36 @@ textarea.copyout { width: 100%; min-height: 110px; margin-top: 8px; font: inheri
       var text = box.value.replace(/^\s+|\s+$/g, '');
       if (!text) { msg.className = 'msg bad'; msg.textContent = 'Write or say something first.'; box.focus(); return; }
       var entry = { screen: box.getAttribute('data-screen'), name: box.getAttribute('data-name'), variant: box.getAttribute('data-variant') || '', text: text, at: new Date().toISOString() };
-      var list = loadMine(); list.push(entry); saveMine(list);
-      if (!C) { box.value = ''; msg.className = 'msg ok'; msg.textContent = 'Saved ' + where + '.'; refreshMine(); return; }
+      // A second try of the same words from this box, after a try that wasn't confirmed sent, keeps one saved
+      // copy, not two (even when another screen's comment was saved in between); a deliberate repeat later is kept
+      if (b.lwUnsent !== text) { var list = loadMine(); list.push(entry); saveMine(list); }
+      b.lwUnsent = text;
+      if (!C) { b.lwUnsent = null; box.value = ''; msg.className = 'msg ok'; msg.textContent = 'Saved ' + where + '.'; refreshMine(); return; }
+      // A send that never answers (Claude's own send step closed with its X, say) must not leave the
+      // button off for good: after 20 seconds it comes back on. A late answer still counts until a new try
+      // starts; after that, the old try's answer is ignored. Each button counts its own tries, so a send on
+      // one screen never blocks another.
+      var mine = b.lwTry = (b.lwTry || 0) + 1, via = posting, c = C;
       b.disabled = true; msg.className = 'msg'; msg.textContent = 'Sending…';
+      var wait = setTimeout(function () {
+        if (mine !== b.lwTry) return;
+        b.disabled = false; msg.className = 'msg bad';
+        msg.textContent = 'No answer yet. Your comment is still in the box and saved ' + where + ': tap Send again, or copy it into the chat.';
+      }, 20000);
       var root = up(b, 'scr').querySelector('[data-screen-root]');
       var full = entry.name + (entry.variant ? ' (' + entry.variant + ')' : '') + ': ' + text;
       C.anchorFor(root).then(function (anchor) {
-        return posting === 'claude' ? C.sendToClaude({ anchor: anchor, text: full }) : C.create({ anchor: anchor, text: full });
+        return via === 'claude' ? C.sendToClaude({ anchor: anchor, text: full }) : C.create({ anchor: anchor, text: full });
       }).then(function () {
-        box.value = ''; msg.className = 'msg ok';
-        msg.textContent = posting === 'claude' ? 'Sent to Claude. The answer comes in the comments, and the page updates.' : 'Posted on the page. Claude reads it when you say you\'ve left comments.';
+        if (mine !== b.lwTry) return;
+        clearTimeout(wait);
+        // A late answer clears the box only if it still holds the words that were sent, not new ones typed since
+        b.lwUnsent = null; if (box.value.replace(/^\s+|\s+$/g, '') === text) box.value = ''; msg.className = 'msg ok';
+        msg.textContent = via === 'claude' ? 'Sent to Claude. The answer comes in the comments, and the page updates.' : 'Posted on the page. Claude reads it when you say you\'ve left comments.';
         refreshMine();
       }, function (err) {
+        if (mine !== b.lwTry) return;
+        clearTimeout(wait);
         var code = err && err.code;
         msg.className = 'msg bad';
         if (code === 'consent_required') msg.textContent = 'Not posted: the page needs your OK to comment as you. It\'s saved on this phone, so you can copy it into the chat instead.';
@@ -297,7 +315,7 @@ textarea.copyout { width: 100%; min-height: 110px; margin-top: 8px; font: inheri
         else if (code === 'forbidden' || code === 'not_granted' || code === 'unavailable') { C = null; posting = 'local'; refreshSend(); msg.textContent = 'Commenting from the page is off here. It\'s saved on this phone: copy your comments into the chat.'; }
         else msg.textContent = 'That didn\'t go through. It\'s saved on this phone, so nothing is lost: copy your comments into the chat.';
         refreshMine();
-      }).then(function () { b.disabled = false; }, function () { b.disabled = false; });
+      }).then(function () { if (mine === b.lwTry) b.disabled = false; }, function () { if (mine === b.lwTry) b.disabled = false; });
     };
     each('[data-send]', function (b) { b.addEventListener('click', function () { try { send(b); } catch (e) { /* the box keeps the words */ } }); });
     each('[data-copyall]', function (b) {

@@ -79,7 +79,7 @@ If **Public idea** is yes, add one line before the options, because others heard
 Read, without saying anything to the user yet:
 - the confirmed description: the pitch, who it's for, the problem, what version 1 does, how it makes money, where it runs
 - the source note: whether the idea is public, any apps or competitors it names, and what the user said
-- the user's time zone: the timeZone in the kit's settings (launchwright/kit.json), when the session has the kit and it's filled in; otherwise a time zone or a city the user has said in this conversation or this project. If neither, ask once, in one line, right after "Run it" and before the "Started" line ("Which time zone are you in, so every date is yours?"), with their likely one as the first tap option if anything hints at it
+- the user's time zone: the timeZone in the kit's settings (launchwright/kit.json), when the session has the kit and it's filled in; otherwise a time zone or a city the user has said in this conversation or this project. If neither, ask once, in one line, right after "Run it" and before the "Started" line ("Which time zone are you in, so every date is yours?"), with their likely one as the first option if anything hints at it
 - where the app is offered first, if the description or the user says; otherwise the user's own country, from the time zone
 
 Then write down, for yourself:

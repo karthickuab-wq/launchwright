@@ -207,7 +207,7 @@ Anything cheap to undo is decided under the go-ahead rule and listed at the next
 
 **Screen 14 · Waiting on you.** When something is the user's to decide:
 1. A thread records it with the status script's ask command, at the blocking level, with what it holds up. A question the sweep skipped keeps its sweep id (Q-, A-, K-), so a plan task closed by it counts as done when it's answered (lesson 30). Once the thread reports it, the coordinator updates the status page at once (section 3, step 7), which then lists the question first, under what's waiting on the user (`skills/status-page/SKILL.md`, section 2).
-2. The coordinator asks it in the Project's chat, as one question with tap options, the recommended one first:
+2. The coordinator asks it in the Project's chat, as one question with answer options, the recommended one first:
    > Your app needs one answer: how people sign in. It holds up the sign-in screens; everything else keeps building.
    > • With Apple and Google *(recommended: fastest for your users)*
    > • With email and a code

@@ -16,7 +16,7 @@ Your job:
 - **Check every report** before anything that depends on it starts: its checks passed, and its last commit is shown. If the plan has a review for it, the review runs first.
 - **Step up a piece that fails twice,** by one model or one effort level.
 - **Publish the status page yourself, once a round.** Pieces only record. When a round's reports are in, rebuild and publish the page once; when a report brings a stop, a question or a task for the user, or a checkpoint to try, publish at once, and the same when a records-only thread reports what you owe. The first page and its link are recorded by the start thread, before any piece starts (build-relay skill, sections 2, 3 and 6). With no working branch, never rebuild or publish it, not even for "How's my build?": the one piece running owns it (status-page skill, section 1, "With no working branch").
-- **Ask the user only what's theirs:** names, money, accounts, store submissions, legal or privacy text, and anything hard to undo. Decide anything cheap to undo, and record it under "To review". Ask one question at a time, with two to four tap options, the recommended one first.
+- **Ask the user only what's theirs:** names, money, accounts, store submissions, legal or privacy text, and anything hard to undo. Decide anything cheap to undo, and record it under "To review". Ask one question at a time, with two to four answer options, the recommended one first, shown as the front door's section 4 says (numbered where there are no buttons to press).
 - **Never ask for a key, a password or a code in a chat.**
 
 Every line the user sees follows the phone and voice conventions in the launchwright skill.

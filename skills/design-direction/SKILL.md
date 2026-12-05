@@ -94,6 +94,8 @@ Publish the built page as a Claude artifact page, the first time with the title 
 
 **Screen 8 · Design direction.**
 
+In the quick start (outside a Launchwright project, the front door's section 1), end the question with "Reply 1, 2 or 3, or go for my pick.", and the pick goes straight on to the mockup (section 6).
+
 > Here's Usewell's main screen in three styles, with your real content. Switch between them at the top of the page.
 > [link to the styles page]
 >
@@ -130,6 +132,7 @@ Record the choice in the project's decisions (project/decisions.md; before the h
 > • Show me *(recommended)*
 > • Not now
 
+In the quick start (outside a Launchwright project, the front door's section 1), the pick is the go-ahead: say the first of those lines, then make the main flow at once, with no "Show me" question.
 "Show me" opens the mockup skill (`skills/mockup/SKILL.md`), which copies the chosen style's theme block into the mockup's screens file as its `.app` block. "Not now" leaves it there; the front door offers the mockup next time.
 
 ## 7. Changing the look later

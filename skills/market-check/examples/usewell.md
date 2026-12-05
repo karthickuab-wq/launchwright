@@ -134,4 +134,4 @@ The source note got "Market check: Nov 18, 2026; tweaks taken: 1 and 2." Then on
 - Google Play was read only at app listing pages, which its robots.txt allows; no store search or full reviews list.
 - Demand and competition are judged together, and the verdict says where the app can win.
 - Two tweaks, each tied to a finding; none sets a price.
-- Screen 5 fits one phone screen, with one question and three tap options.
+- Screen 5 fits one phone screen, with one question and three answer options.

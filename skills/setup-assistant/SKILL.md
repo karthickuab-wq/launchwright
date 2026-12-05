@@ -7,7 +7,7 @@ description: Walks a new Launchwright user through the one-time setup, from thei
 
 This skill takes a new user through Launchwright's one-time setup (spec section 4; brief items F1 and F2). It runs once, for all of the user's projects, and it works from the phone: the phone's browser for the websites, and the Claude app for everything else. After it, everything works from the Claude phone app.
 
-Everything the user sees follows the front door's phone and voice rules (`skills/launchwright/SKILL.md`, section 4): one question at a time, two to four tap-to-answer options with the recommended one first, and **Where / Do / You'll see** for anything done outside the chat. Lines starting with `>` are what the user sees.
+Everything the user sees follows the front door's phone and voice rules (`skills/launchwright/SKILL.md`, section 4): one question at a time, two to four answer options with the recommended one first, and **Where / Do / You'll see** for anything done outside the chat. Lines starting with `>` are what the user sees.
 
 ### A side step, started when the user chooses
 

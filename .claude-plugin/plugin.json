@@ -1,7 +1,7 @@
 {
   "name": "launchwright",
   "displayName": "Launchwright",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Idea to store-ready app, built for you overnight on your Claude plan. No extra AI subscription. To start, say: Launchwright, I have an app idea.",
   "author": {
     "name": "karthickuab-wq",

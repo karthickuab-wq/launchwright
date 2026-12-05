@@ -7,7 +7,7 @@ description: How a Launchwright project gets a key for a service, such as a paym
 
 This skill gets a project the keys it needs, one at a time, without Claude ever seeing one. A key is the password-like code a service such as a payments or email service gives the app so it can use that service.
 
-It covers brief item F17, the key rules of spec section 10, the keys group of the question sweep (spec screen 11), and open point O11 for project keys. Everything the user sees follows the front door's phone and voice rules (`skills/launchwright/SKILL.md`, section 4): one question at a time, tap-to-answer options with the recommended one first, and **Where / Do / You'll see** for anything done outside the chat.
+It covers brief item F17, the key rules of spec section 10, the keys group of the question sweep (spec screen 11), and open point O11 for project keys. Everything the user sees follows the front door's phone and voice rules (`skills/launchwright/SKILL.md`, section 4): one question at a time, answer options with the recommended one first, and **Where / Do / You'll see** for anything done outside the chat.
 
 In a project, this skill lives in the kit: read this file at launchwright/skills/keys/SKILL.md, and run the status script from the repo's top folder, as the kit's AGENTS.md shows. What the platforms' docs say about where keys can go, with sources and dates, is in `skills/keys/sources.md`.
 

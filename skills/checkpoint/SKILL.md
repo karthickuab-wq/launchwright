@@ -7,7 +7,7 @@ description: Runs one checkpoint of a Launchwright build, the stop where the use
 
 A checkpoint is where the user tries the app: a test version on their phone, or a web app at a link. Before it reaches them, the build checks it, takes a picture of every screen and reviews them the way a demanding designer would, and runs the phone-flow tests. After they've tried it, a short retrospective records what to keep and what to change.
 
-It covers brief item F11 and spec screen 15. Everything the user sees follows the front door's phone and voice rules (`skills/launchwright/SKILL.md`, section 4): one question at a time, tap-to-answer options with the recommended one first, and **Where / Do / You'll see** for anything done outside the chat.
+It covers brief item F11 and spec screen 15. Everything the user sees follows the front door's phone and voice rules (`skills/launchwright/SKILL.md`, section 4): one question at a time, answer options with the recommended one first, and **Where / Do / You'll see** for anything done outside the chat.
 
 In a project, this skill lives in the kit: read this file at launchwright/skills/checkpoint/SKILL.md, and run the status script from the repo's top folder, as the kit's AGENTS.md shows. Its two helpers, list-screens.mjs and screens.spec.mjs, sit next to it. What Expo's runs cost (open point O9), and the other facts from Expo's docs this skill relies on, are in `skills/checkpoint/sources.md`, with sources and dates.
 

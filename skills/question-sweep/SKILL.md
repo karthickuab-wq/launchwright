@@ -1,6 +1,6 @@
 ---
 name: question-sweep
-description: Asks everything a Launchwright build will need from the user, once, before the plan is made, so the build can run without stopping for small things. Use when a new app's rules check is done (after the mockup is approved and the app has its home), when an existing app's change needs it, or when the user comes back to finish the sweep. Asks the decisions, then the accounts, then the keys, then when the user can review, one question at a time, each with a recommendation, tap options and what it holds up.
+description: Asks everything a Launchwright build will need from the user, once, before the plan is made, so the build can run without stopping for small things. Use when a new app's rules check is done (after the mockup is approved and the app has its home), when an existing app's change needs it, or when the user comes back to finish the sweep. Asks the decisions, then the accounts, then the keys, then when the user can review, one question at a time, each with a recommendation, answer options and what it holds up.
 ---
 
 # The question sweep
@@ -13,7 +13,7 @@ A worked example, a dry run on the walkthrough's sample app, is `examples/usewel
 
 ## The rules for every question
 
-1. **One question at a time,** two to four tap options, the recommended one first and marked, with one line on why (except the payment provider and library, section 1, "Payments"). Typing or talking an answer always works too.
+1. **One question at a time,** two to four answer options, the recommended one first and marked, with one line on why (except the payment provider and library, section 1, "Payments"). Typing or talking an answer always works too.
 2. **Each question says what it holds up,** in the user's words: a screen of the mockup or a thing the app does ("the sign-in screens", "recipes"), never a piece id.
 3. **Every question has a way to leave it for later.** For a decision, typing "later" works; for an account or a key, "Later" is one of the options. Only the work it holds up waits (section 6).
 4. **Ask only what the build truly needs from the user** (lesson 16). If a choice is cheap to undo and isn't the user's (section 2), decide it under the go-ahead rule, write it in the project's decisions under "To review", and don't ask.
@@ -35,7 +35,7 @@ Read, without saying anything to the user yet:
 Make the list of questions in this order, the order of spec section 6:
 
 1. **Decisions.** First, **the core job,** if the description has no "Core job:" line (one confirmed before it had one): what people open the app to get done, in one line, asked as the first decision with likely options drawn from "What version 1 does" (Q-core). Version 1 is built around it (`skills/build-plan/SKILL.md`, section 3). Then the choices the build needs that are the user's (section 2). The usual ones: how people sign in, what's free and what's paid, the price, which countries the app is for first, anything the description's open questions name, and any choice that decides whether a service is needed at all. Ask a choice that removes or adds a service before the accounts, so the accounts list is right. If the app uses AI, sign-in, payments, notifications or maps, `skills/app-services/SKILL.md` says which decision, account and key each one adds; for AI that includes which AI service, asked as its section 3 shows. The payment questions come right after the price ("Payments", below). Then the last decisions, in this order. **The support address** (Q-support), for every app: the email address the app's Contact us opens, which people write to once it's live (the starter's `npm run check:ready` refuses the stand-in; D-51), with the user's own address recommended unless they'd rather make one for the app, never guessed; it holds up the first test version, since the check before it refuses the stand-in. For a phone app, **crash reports once it's live** (Q-crash), Expo Observe, with "Not in version 1" recommended (section 3, and `skills/app-services/SKILL.md`, section 2, "Crash reports, optional"; D-52). Last, when the rules list has Google's tester rule (an Android app on a personal Google Play account made after Nov 13, 2023), **who the testers will be** (Q-testers, section 3a; D-57), even when Google Play is a later phase: finding 12 people takes longest of anything the user does.
-2. **Accounts.** One for each outside service this app needs that the user doesn't have yet, after the decisions are in. Not the accounts setup already made (GitHub, Expo, Apple, Google); check the kit's records, and only if one is missing add it here.
+2. **Accounts.** One for each outside service this app needs that the user doesn't have yet, after the decisions are in. Never one the user already has: first read the account list (`accounts-list.md` in this skill's folder says where it comes from and its exact form), then the accounts setup already made (GitHub, Expo, Apple, Google) in the kit's records, and only if a service is on neither add it here. Then, when `accounts-list.md` says so, its one question, A-list: whether to keep that list. A company on the list is never asked about again, not even "do you have one?"; the only question it can still bring is which of the user's accounts with it to use, when that matters. Never ask for, or write anywhere, a login, password, user name or email address for any account.
 3. **Keys.** One for each key those services need, by name only, and only test keys that version 1 or its build really uses. Production keys never go to the cloud (spec section 10), so they're not asked here; the launch preparation covers them.
 4. **When the user can review.** Always last. If the kit's settings have no time zone, ask it first, as part of this question.
 
@@ -199,7 +199,8 @@ Save after **every** answer, so a session started from the phone picks up exactl
    - **Asked:** the date, and the options offered, the recommended one marked
    - **Answer:** in the user's words, or "skipped" or "waiting"
    - **Holds up:** what the user was told it holds up
-   - for an account: the service, what it costs, and whether it's made
+   - for an account: the service, what it costs, and whether it's made (never a login, user name or email address)
+   - when the user makes a new account during the sweep or the build, also add it to the account list as `accounts-list.md` says, so no later build asks again
    - for a key: what the keys skill records (its section 9): the key's name, the service, what it's for, where it's kept, test or live, and whether it's added; never the key itself
 
    Write the entries for the whole list the first time you save, with "waiting" as the answer, so the order and the count survive a new session.
